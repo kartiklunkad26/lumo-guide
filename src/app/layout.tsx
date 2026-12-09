@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Make Security Simple",
+  title: "lumo.guide",
   description: "Visual security lessons for people who build with AI",
 };
 

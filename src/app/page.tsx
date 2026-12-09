@@ -10,7 +10,7 @@ export default function Home() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto max-w-6xl px-6 pb-24">
         <nav className="flex items-center justify-between py-6">
-          <span className="font-semibold tracking-tight">Make Security Simple</span>
+          <span className="font-semibold tracking-tight">lumo.guide</span>
           <a href="#lessons" className="text-sm text-slate-400 hover:text-slate-200">
             Lessons
           </a>
