@@ -29,3 +29,7 @@ npm run dev
 ```
 
 Deep-link to any scene with `?scene=<id>`.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
