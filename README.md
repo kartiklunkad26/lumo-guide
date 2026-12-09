@@ -18,7 +18,7 @@ Right now the scope is focused on simple security lessons that are visually easy
 - `src/app/page.tsx`: landing page and lesson list (`src/lib/lessons.ts`)
 - `src/app/lessons/the-key-that-never-expires`: lesson 1, long-lived vs short-lived cloud credentials
 - `src/lib/scenes.ts`: scene narration · `src/components/Canvas.tsx`: the animation
-- `src/app/api/chat/route.ts`: chat guide (Claude via Vercel AI Gateway, authenticated with Vercel OIDC, so no API key is stored)
+- `src/app/api/chat/route.ts`: chat guide (open-source `deepseek/deepseek-v4.1-flash` via Vercel AI Gateway, served by Baseten with Fireworks as backup; authenticated with Vercel OIDC, so no API key is stored)
 
 ## Develop
 
