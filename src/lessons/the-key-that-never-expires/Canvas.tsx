@@ -2,19 +2,7 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import type { SceneId } from "@/lib/scenes";
-
-const C = {
-  ink: "#e2e8f0",
-  muted: "#94a3b8",
-  faint: "#334155",
-  panel: "#0f172a",
-  panel2: "#1e293b",
-  brass: "#f5b942",
-  danger: "#f87171",
-  safe: "#34d399",
-  blue: "#60a5fa",
-};
+import { Badge, C, Countdown, KeyIcon, fade, overlayMotion } from "@/components/canvas/kit";
 
 // Geometry (viewBox 1000 x 560)
 const APP = { x: 60, y: 140, w: 240, h: 150 };
@@ -35,14 +23,7 @@ const COPIES = [
 ];
 const copyPos = (i: number) => ({ x: 40 + i * 122, y: 430 });
 
-const fade = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-  transition: { duration: 0.5 },
-};
-
-export function Canvas({ scene }: { scene: SceneId }) {
+export function Canvas({ scene }: { scene: string }) {
   const s = scene;
   const keyEra = ["the-key", "copies", "the-leak", "llmjacking"].includes(s);
   const oidcEra = ["prove-who-you-are", "replay-the-leak"].includes(s);
@@ -266,17 +247,6 @@ export function Canvas({ scene }: { scene: SceneId }) {
 
 /* ---------- pieces ---------- */
 
-function KeyIcon({ x, y, scale = 1, color = C.brass }: { x: number; y: number; scale?: number; color?: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <circle cx={-18} cy={0} r={11} fill="none" stroke={color} strokeWidth={5} />
-      <rect x={-8} y={-3} width={32} height={6} rx={2} fill={color} />
-      <rect x={14} y={2} width={5} height={9} fill={color} />
-      <rect x={21} y={2} width={4} height={6} fill={color} />
-    </g>
-  );
-}
-
 function AppTile() {
   return (
     <g>
@@ -286,10 +256,10 @@ function AppTile() {
         <circle key={i} cx={APP.x + 16 + i * 14} cy={APP.y + 13} r={4} fill={C.faint} />
       ))}
       <text x={APP.x + 20} y={APP.y + 62} fill={C.ink} fontSize={18} fontWeight={600}>
-        Your chat app
+        Support agent
       </text>
       <text x={APP.x + 20} y={APP.y + 84} fill={C.muted} fontSize={13}>
-        Next.js on Vercel
+        your store · on Vercel
       </text>
       <rect x={APP.x + 20} y={APP.y + 102} width={150} height={10} rx={5} fill={C.panel2} />
       <rect x={APP.x + 20} y={APP.y + 120} width={110} height={10} rx={5} fill={C.panel2} />
@@ -378,33 +348,6 @@ function Attacker() {
         someone, anywhere
       </text>
     </g>
-  );
-}
-
-function Badge({ x, y, color }: { x: number; y: number; color: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={-22} y={-15} width={44} height={30} rx={6} fill={C.panel2} stroke={color} strokeWidth={2} />
-      <circle cx={-9} cy={-2} r={5} fill={color} />
-      <rect x={0} y={-6} width={14} height={3} rx={1.5} fill={color} />
-      <rect x={0} y={1} width={10} height={3} rx={1.5} fill={color} />
-    </g>
-  );
-}
-
-function Countdown({ from, to, duration, delay }: { from: number; to: number; duration: number; delay: number }) {
-  const [t, setT] = useState(from);
-  useEffect(() => {
-    const c = animate(from, to, { duration, delay, ease: "linear", onUpdate: setT });
-    return () => c.stop();
-  }, [from, to, duration, delay]);
-  const secs = Math.max(0, Math.round(t));
-  const mm = String(Math.floor(secs / 60)).padStart(2, "0");
-  const ss = String(secs % 60).padStart(2, "0");
-  return (
-    <tspan fill={secs === 0 ? C.danger : C.safe}>
-      {secs === 0 ? "EXPIRED" : `expires in ${mm}:${ss}`}
-    </tspan>
   );
 }
 
@@ -519,13 +462,6 @@ function OidcFlow({ replay }: { replay: boolean }) {
 }
 
 /* ---------- overlays ---------- */
-
-const overlayMotion = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -10 },
-  transition: { duration: 0.45 },
-};
 
 function PhoneAlert() {
   return (

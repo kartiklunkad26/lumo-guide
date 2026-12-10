@@ -3,23 +3,53 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Canvas } from "./Canvas";
-import { SCENES, sceneIndex, type SceneId } from "@/lib/scenes";
+import { GLOSSARY } from "@/lib/glossary";
+import { markSceneSeen, readProgress } from "@/lib/progress";
+import { CANVASES } from "@/lessons/canvases";
+import type { JourneyContext } from "@/lessons/journeys";
+import type { LessonContent, Scene } from "@/lessons/types";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-export function Story() {
+export function Story({ lesson, journey }: { lesson: LessonContent; journey: JourneyContext | null }) {
+  const scenes = lesson.scenes;
+  const Canvas = CANVASES[lesson.id];
   const [i, setI] = useState(0);
-  const scene = SCENES[i];
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  const holdFirstMark = useRef(false);
+  const scene = scenes[i];
+  const isFinal = i === scenes.length - 1;
+  const indexOf = useCallback((id: string) => scenes.findIndex((s) => s.id === id), [scenes]);
 
-  const go = useCallback((n: number) => setI(Math.max(0, Math.min(SCENES.length - 1, n))), []);
+  const go = useCallback(
+    (n: number) => {
+      setResumeAt(null);
+      holdFirstMark.current = false;
+      setI(Math.max(0, Math.min(scenes.length - 1, n)));
+    },
+    [scenes.length],
+  );
 
-  // Deep link: ?scene=<id>
+  // Deep link (?scene=<id>) wins; otherwise offer to continue an unfinished lesson.
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("scene") as SceneId | null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (id && sceneIndex(id) >= 0) setI(sceneIndex(id));
-  }, []);
+    const linked = indexOf(new URLSearchParams(window.location.search).get("scene") ?? "");
+    if (linked >= 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setI(linked);
+      return;
+    }
+    const saved = readProgress()[lesson.id];
+    const at = saved && !saved.done ? indexOf(saved.last) : -1;
+    if (at > 0) {
+      holdFirstMark.current = true; // don't overwrite their place until they choose
+      setResumeAt(at);
+    }
+  }, [indexOf, lesson.id]);
+
+  useEffect(() => {
+    if (holdFirstMark.current) return;
+    markSceneSeen(lesson.id, scene.id, isFinal);
+  }, [lesson.id, scene.id, isFinal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -44,22 +74,39 @@ export function Story() {
           ← Back
         </button>
         <div className="flex flex-1 justify-center gap-2">
-          {SCENES.map((s, n) => (
+          {scenes.map((s, n) => (
             <button
               key={s.id}
               onClick={() => go(n)}
               aria-label={`Go to scene: ${s.title}`}
+              aria-current={n === i ? "step" : undefined}
               className={`h-2 rounded-full transition-all ${n === i ? "w-8 bg-slate-100" : "w-2 bg-slate-700 hover:bg-slate-500"}`}
             />
           ))}
         </div>
-        <button
-          onClick={() => go(i + 1)}
-          disabled={i === SCENES.length - 1}
-          className="rounded-lg bg-slate-100 px-4 py-2 font-medium text-slate-950 hover:bg-white disabled:opacity-30"
-        >
-          Next →
-        </button>
+        {!isFinal ? (
+          <button
+            onClick={() => go(i + 1)}
+            className="rounded-lg bg-slate-100 px-4 py-2 font-medium text-slate-950 hover:bg-white"
+          >
+            Next →
+          </button>
+        ) : journey?.next?.live ? (
+          <Link
+            href={`/lessons/${journey.next.id}`}
+            title={journey.next.title}
+            className="rounded-lg bg-emerald-300 px-4 py-2 font-medium text-slate-950 hover:bg-emerald-200"
+          >
+            Next lesson →
+          </Link>
+        ) : (
+          <Link
+            href="/#journey"
+            className="rounded-lg bg-slate-100 px-4 py-2 font-medium text-slate-950 hover:bg-white"
+          >
+            All lessons →
+          </Link>
+        )}
       </nav>
     </div>
   );
@@ -68,17 +115,30 @@ export function Story() {
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 lg:h-screen lg:flex-row lg:overflow-hidden">
       {/* Left column: Brief on top, compact Explain further (chat) below */}
       <div className="flex flex-col border-slate-800 lg:w-[420px] lg:shrink-0 lg:border-r">
-        <header className="flex items-baseline justify-between px-5 pt-5">
-          <h1 className="text-lg font-semibold tracking-tight">The Key That Never Expires</h1>
-          <Link href="/" className="text-sm text-slate-500 hover:text-slate-300">
-            ← All lessons
-          </Link>
+        <header className="flex flex-col gap-1 px-5 pt-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-xs text-slate-500">
+              {journey ? `${journey.name} · ${journey.position} of ${journey.total}` : "lumo.guide"}
+            </p>
+            <Link href="/#journey" className="shrink-0 text-sm text-slate-500 hover:text-slate-300">
+              ← All lessons
+            </Link>
+          </div>
+          <h1 className="text-lg font-semibold tracking-tight">{lesson.title}</h1>
         </header>
 
         {/* Visual comes right after the header on small screens */}
         <div className="p-5 lg:hidden">{visual}</div>
 
         <section className="flex flex-col gap-4 px-5 pb-5 lg:flex-1 lg:overflow-y-auto lg:pt-6">
+          {resumeAt !== null && (
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-900 px-3 py-2 text-sm ring-1 ring-slate-800">
+              <span className="text-slate-400">You stopped at “{scenes[resumeAt].title}”.</span>
+              <button onClick={() => go(resumeAt)} className="shrink-0 font-medium text-amber-300 hover:text-amber-200">
+                Continue →
+              </button>
+            </div>
+          )}
           <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Brief</p>
           <AnimatePresence mode="wait">
             <motion.div
@@ -94,11 +154,25 @@ export function Story() {
               {scene.callout && (
                 <p className="mt-3 border-l-2 border-amber-300/70 pl-3 text-amber-200">{scene.callout}</p>
               )}
+              {isFinal && <Finished journey={journey} />}
+              {scene.terms.length > 0 && (
+                <div className="mt-6 border-t border-slate-800 pt-4">
+                  <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Key terms</p>
+                  <dl className="mt-3 space-y-3">
+                    {scene.terms.map((id) => (
+                      <div key={id}>
+                        <dt className="text-sm font-medium text-slate-200">{GLOSSARY[id].term}</dt>
+                        <dd className="mt-0.5 text-sm leading-relaxed text-slate-400">{GLOSSARY[id].definition}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </section>
 
-        <Chat currentScene={scene.id} onScene={(id) => go(sceneIndex(id))} />
+        <Chat lessonId={lesson.id} scenes={scenes} currentScene={scene.id} onScene={(id) => go(indexOf(id))} />
       </div>
 
       {/* Right: Visual */}
@@ -109,7 +183,41 @@ export function Story() {
   );
 }
 
-function Chat({ currentScene, onScene }: { currentScene: SceneId; onScene: (id: SceneId) => void }) {
+function Finished({ journey }: { journey: JourneyContext | null }) {
+  const next = journey?.next;
+  return (
+    <div className="mt-5 rounded-xl bg-emerald-400/10 p-4 ring-1 ring-emerald-400/25">
+      <p className="text-sm font-medium text-emerald-300">Lesson complete · saved in this browser</p>
+      {next ? (
+        next.live ? (
+          <Link href={`/lessons/${next.id}`} className="mt-2 block font-semibold text-slate-100 hover:underline">
+            Next in {journey.name}: {next.title} →
+          </Link>
+        ) : (
+          <p className="mt-2 text-sm text-slate-300">
+            Next in {journey.name}: <span className="font-semibold text-slate-100">{next.title}</span>, coming soon.
+          </p>
+        )
+      ) : (
+        <Link href="/#journey" className="mt-2 block font-semibold text-slate-100 hover:underline">
+          Back to all lessons →
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Chat({
+  lessonId,
+  scenes,
+  currentScene,
+  onScene,
+}: {
+  lessonId: string;
+  scenes: Scene[];
+  currentScene: string;
+  onScene: (id: string) => void;
+}) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -118,7 +226,7 @@ function Chat({ currentScene, onScene }: { currentScene: SceneId; onScene: (id: 
 
   // Suggested questions follow the scene on screen; hide ones already asked.
   const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.content));
-  const suggestions = SCENES[sceneIndex(currentScene)].questions.filter((q) => !asked.has(q));
+  const suggestions = (scenes.find((s) => s.id === currentScene)?.questions ?? []).filter((q) => !asked.has(q));
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -136,9 +244,9 @@ function Chat({ currentScene, onScene }: { currentScene: SceneId; onScene: (id: 
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, currentScene }),
+        body: JSON.stringify({ lessonId, messages: next, currentScene }),
       });
-      const data = (await res.json()) as { reply?: string; scene?: SceneId | null; error?: string };
+      const data = (await res.json()) as { reply?: string; scene?: string | null; error?: string };
       if (!res.ok || data.error) throw new Error(data.error ?? "Request failed");
       if (data.scene) onScene(data.scene);
       setMsgs([...next, { role: "assistant", content: data.reply || "…" }]);
@@ -201,6 +309,7 @@ function Chat({ currentScene, onScene }: { currentScene: SceneId; onScene: (id: 
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask a question…"
+          aria-label="Ask the guide a question"
           className="flex-1 rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700 outline-none focus:ring-slate-400"
         />
         <button

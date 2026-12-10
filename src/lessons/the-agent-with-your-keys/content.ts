@@ -1,0 +1,124 @@
+import type { LessonContent, Scene } from "../types";
+
+const scenes: Scene[] = [
+  {
+    id: "cold-open",
+    act: "Cold open",
+    title: "The orders are gone",
+    line: "Your store's orders table is empty. The command that emptied it ran from your own laptop, while you were working with your coding agent.",
+    about: "Hook: the production orders table dropped from 18,204 rows to 0; the delete ran from the builder's laptop during a coding-agent session.",
+    questions: [
+      "How could a coding agent touch production?",
+      "Has this really happened to people?",
+      "What would I do first if this happened?",
+    ],
+    terms: [],
+  },
+  {
+    id: "meet-the-coding-agent",
+    act: "Act 1 · The setup",
+    title: "The agent you build with",
+    line: "You build the store with a coding agent. It edits files and runs commands in your terminal, on its own, for minutes at a time.",
+    callout: "Of all your agents, this one has the most access.",
+    about: "The setup: a coding agent in the builder's terminal with tools to edit files, run shell commands, use the database CLI and push to git.",
+    questions: [
+      "What makes a coding assistant an agent?",
+      "Why let it run commands on its own?",
+      "Is this how tools like Claude Code or Cursor work?",
+    ],
+    terms: ["ai-agent", "tool"],
+  },
+  {
+    id: "your-access",
+    act: "Act 1 · The setup",
+    title: "It has everything you have",
+    line: "Whatever your terminal can reach, the agent can reach: your .env with the production database and live Stripe key, and a cloud login with admin rights.",
+    about: "The builder's laptop holds production credentials: DATABASE_URL pointing at production, a live Stripe secret key, and an admin cloud login; the agent inherits all of it.",
+    questions: [
+      "Why are production keys on my laptop at all?",
+      "Does the agent really read my .env?",
+      "What is blast radius?",
+    ],
+    terms: ["env-var", "blast-radius"],
+  },
+  {
+    id: "the-request",
+    act: "Act 2 · What goes wrong",
+    title: "One reasonable request",
+    line: "You ask it to clean up the test orders. The only database it knows is production, and its delete catches real orders too. A line in a GitHub issue could steer it the same way.",
+    callout: "No attacker needed. It did what you asked, with what you gave it.",
+    about: "The mistake: asked to clean up test orders, the agent runs a delete against the production database (the only one in .env) and removes all 18,204 orders. Prompt injection via an issue or README could cause the same.",
+    questions: [
+      "Why didn't it ask before deleting?",
+      "Could a GitHub issue really steer it?",
+      "Would a better prompt have prevented this?",
+    ],
+    terms: [],
+  },
+  {
+    id: "no-pause",
+    act: "Act 2 · What goes wrong",
+    title: "Fast, with no pause",
+    line: "Coding agents run commands in seconds and keep going. By the time you look up from your coffee, the change is made and committed.",
+    about: "Speed: the terminal log shows the delete and a commit completing within seconds.",
+    questions: [
+      "Can't I just watch what it runs?",
+      "How do I find out what it did afterwards?",
+      "Can I undo a delete like this?",
+    ],
+    terms: [],
+  },
+  {
+    id: "separate-worlds",
+    act: "Act 3 · The fix",
+    title: "A sandbox, not production",
+    line: "Point the agent at a development database with fake orders and a Stripe test key. Production credentials never live where the agent works.",
+    callout: "If the agent can't reach production, it can't break production.",
+    about: "The fix part 1: .env now has a dev database and a Stripe test key; production database, live Stripe and admin cloud are out of the agent's reach.",
+    questions: [
+      "How do I set up a development database?",
+      "What if I need to debug something in production?",
+      "Are Stripe test keys really harmless?",
+    ],
+    terms: ["dev-environment", "least-privilege"],
+  },
+  {
+    id: "ask-first",
+    act: "Act 3 · The fix",
+    title: "Ask before anything risky",
+    line: "Most coding agents can ask before running commands. Allow safe ones automatically, and require a yes for anything that deletes, migrates or deploys.",
+    about: "The fix part 2: the agent's delete command waits for approval; the builder denies it.",
+    questions: [
+      "Which commands should need approval?",
+      "Won't I just click allow every time?",
+      "Should the agent run in a container?",
+    ],
+    terms: ["human-in-the-loop"],
+  },
+  {
+    id: "how-to",
+    act: "Do it",
+    title: "Plan for the worst case",
+    line: "For everything the agent can reach, write down the worst case and the guard. Keep backups you've actually tested restoring.",
+    about: "Checklist table: production database, live Stripe key, cloud login and shell commands, each with its worst case and guard.",
+    questions: [
+      "Where do I start with my current setup?",
+      "How do I keep production keys off my laptop?",
+      "What backups should a small store have?",
+    ],
+    terms: [],
+  },
+];
+
+export const lesson: LessonContent = {
+  id: "the-agent-with-your-keys",
+  title: "The Agent With Your Keys",
+  description: "Your coding agent can reach everything your terminal can, production included. How one reasonable request empties a database, and how to keep it out of reach.",
+  previewScene: "the-request",
+  context: `The story: the builder of the online store (from earlier lessons) builds it with a coding agent that edits files and runs commands in their terminal. The laptop's .env holds the production DATABASE_URL and a live Stripe secret key, and the cloud CLI is logged in as admin, so the agent can reach all of it.
+- What goes wrong: asked to "clean up the test orders", the agent runs a delete against the only database it knows, production, and removes all 18,204 orders. No attacker is needed; prompt injection (lesson 2) through a GitHub issue, README or dependency could steer it the same way. Incidents like this have happened publicly (in 2025 an AI coding agent deleted a company's production database), but don't invent details about specific cases.
+- Coding agents act in seconds and chain commands, so damage is done before anyone looks.
+- The fix: give the agent a development environment (a dev database with fake data, Stripe test-mode keys); keep production credentials off the machine or container the agent works in, and pull short-lived production access only when a human needs it; use read-only database users where the agent must look at real data; use the agent's permission settings to auto-allow safe commands and require approval for anything that deletes, migrates or deploys; consider running the agent in a container or sandbox; keep tested backups with point-in-time restore.
+- Be honest: approval prompts cause fatigue, so reserve them for destructive or irreversible commands.`,
+  scenes,
+};

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { Story } from "@/components/Story";
+import { getLesson } from "@/lessons";
+import { journeyContext } from "@/lessons/journeys";
+
+const lesson = getLesson("the-key-that-never-expires");
 
 export const metadata: Metadata = {
-  title: "The Key That Never Expires · lumo.guide",
-  description: "A visual lesson on long-lived vs short-lived cloud credentials.",
+  title: `${lesson.title} · lumo.guide`,
+  description: lesson.description,
 };
 
 export default function Page() {
-  return <Story />;
+  return <Story lesson={lesson} journey={journeyContext(lesson.id)} />;
 }

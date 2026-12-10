@@ -1,28 +1,6 @@
-export type SceneId =
-  | "cold-open"
-  | "meet-the-app"
-  | "the-key"
-  | "copies"
-  | "the-leak"
-  | "llmjacking"
-  | "prove-who-you-are"
-  | "replay-the-leak"
-  | "side-by-side"
-  | "how-to";
+import type { LessonContent, Scene } from "../types";
 
-export type Scene = {
-  id: SceneId;
-  act: string;
-  title: string;
-  line: string;
-  callout?: string;
-  /** Short summary the chat model uses to pick a scene. */
-  about: string;
-  /** Suggested questions shown in the chat while this scene is on screen. */
-  questions: string[];
-};
-
-export const SCENES: Scene[] = [
+const scenes: Scene[] = [
   {
     id: "cold-open",
     act: "Cold open",
@@ -34,18 +12,20 @@ export const SCENES: Scene[] = [
       "Could this really happen to a small side project?",
       "Wouldn't AWS stop it automatically?",
     ],
+    terms: [],
   },
   {
     id: "meet-the-app",
     act: "Act 1 · The problem",
-    title: "Meet your app",
-    line: "You built a chat app on Vercel. It calls Claude through AWS Bedrock. AWS needs to know each request is really from you.",
-    about: "The setup: a Vercel app calling Claude on Amazon Bedrock in the builder's AWS account.",
+    title: "Meet your support agent",
+    line: "Your online store has a support agent that answers customers in a chat on your site. It runs on Vercel and calls Claude through AWS Bedrock, and AWS needs to know each request is really from you.",
+    about: "The setup: an online store's support agent, running on Vercel, calls Claude on Amazon Bedrock in the builder's AWS account.",
     questions: [
       "What is Bedrock, and why go through AWS?",
       "Why does AWS need proof the request is from me?",
-      "Is this setup common for AI apps?",
+      "Is this setup common for AI agents?",
     ],
+    terms: ["vercel", "aws", "bedrock"],
   },
   {
     id: "the-key",
@@ -59,6 +39,7 @@ export const SCENES: Scene[] = [
       "What does AKIA at the start of the key mean?",
       "Why do tutorials tell you to do it this way?",
     ],
+    terms: ["api-key", "access-key", "env-var"],
   },
   {
     id: "copies",
@@ -72,6 +53,7 @@ export const SCENES: Scene[] = [
       "Is a private GitHub repo safe enough?",
       "How would I find every copy of my key?",
     ],
+    terms: ["long-lived", "secret-sprawl"],
   },
   {
     id: "the-leak",
@@ -85,6 +67,7 @@ export const SCENES: Scene[] = [
       "What happened in the Vercel incident?",
       "What should I do first if my key leaks?",
     ],
+    terms: ["public-repo", "secret-scanning", "platform-breach"],
   },
   {
     id: "llmjacking",
@@ -98,6 +81,7 @@ export const SCENES: Scene[] = [
       "Can I cap my AWS bill to stop this?",
       "How would I notice this happening?",
     ],
+    terms: ["llmjacking"],
   },
   {
     id: "prove-who-you-are",
@@ -111,6 +95,7 @@ export const SCENES: Scene[] = [
       "What's inside the badge Vercel signs?",
       "Who checks the badge, and how?",
     ],
+    terms: ["oidc", "identity-token", "sts", "short-lived"],
   },
   {
     id: "replay-the-leak",
@@ -124,6 +109,7 @@ export const SCENES: Scene[] = [
       "Why does an hour make such a difference?",
       "What does scoping the role mean?",
     ],
+    terms: ["least-privilege", "trust-policy"],
   },
   {
     id: "side-by-side",
@@ -136,6 +122,7 @@ export const SCENES: Scene[] = [
       "Does this apply to my Stripe or OpenAI keys?",
       "Are there downsides to short-lived credentials?",
     ],
+    terms: ["long-lived", "short-lived"],
   },
   {
     id: "how-to",
@@ -148,9 +135,18 @@ export const SCENES: Scene[] = [
       "Does this work on Vercel's free plan?",
       "What happens to my old access key?",
     ],
+    terms: ["identity-provider", "iam-role"],
   },
 ];
 
-export const SCENE_IDS = SCENES.map((s) => s.id) as [SceneId, ...SceneId[]];
-
-export const sceneIndex = (id: SceneId) => SCENES.findIndex((s) => s.id === id);
+export const lesson: LessonContent = {
+  id: "the-key-that-never-expires",
+  title: "The Key That Never Expires",
+  description: "Why the cloud key behind your support agent can turn into a $46k bill overnight, and how short-lived credentials stop it.",
+  previewScene: "llmjacking",
+  context: `The story: an online store's support agent (a Next.js app on Vercel that answers customers in a chat on the site) calls Claude on Amazon Bedrock in the builder's AWS account. The same store and agent appear throughout the "Secure your first agent" journey.
+- Long-lived AWS access keys (AKIA…) never expire, work for whoever holds them, and get copied everywhere (.env files, repos, Slack, CI logs). Public repos get scraped within minutes; platforms can be breached too (in April 2026 Vercel told customers to rotate environment variables after an incident). Attackers use stolen keys for "LLMjacking": running or reselling LLM access on the victim's bill, which can reach tens of thousands of dollars a day.
+- The fix is OIDC federation: Vercel issues a signed identity token per deployment (team, project, environment). AWS STS verifies it against a role whose trust policy is scoped to that project/environment and returns short-lived credentials (about an hour). Nothing long-lived is stored. Setup: add Vercel's OIDC issuer as an IAM identity provider, create a scoped role, use @vercel/oidc-aws-credentials-provider, then delete the old key.
+- Be honest: short-lived credentials can still be stolen, but only work briefly; scoping the role still matters. Third-party keys (Stripe, Supabase, LLM provider keys) are still long-lived secrets and need care.`,
+  scenes,
+};

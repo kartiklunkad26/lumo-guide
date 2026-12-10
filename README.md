@@ -15,9 +15,12 @@ Lumo Guide is meant to make learning about practical AI security concepts simple
 ## Content
 Right now the scope is focused on simple security lessons that are visually easy to understand. Each lesson is an animated story with a chat guide that moves the diagram as it answers.
 
-- `src/app/page.tsx`: landing page and lesson list (`src/lib/lessons.ts`)
-- `src/app/lessons/the-key-that-never-expires`: lesson 1, long-lived vs short-lived cloud credentials
-- `src/lib/scenes.ts`: scene narration · `src/components/Canvas.tsx`: the animation
+- `src/app/page.tsx`: landing page with the "Secure your first agent" journey and saved progress
+- `src/lessons/<lesson>/content.ts`: a lesson's scenes, key terms and chat context · `Canvas.tsx`: its animated diagram
+- `src/lessons/index.ts` and `canvases.ts`: the lesson registry · `src/app/lessons/<lesson>/page.tsx`: one page per lesson
+- `src/components/Story.tsx`: the lesson layout (Brief, diagram, chat) · `src/components/canvas/kit.tsx`: shared diagram pieces
+- `src/lib/glossary.ts`: key-term definitions shared across lessons · `src/lib/progress.ts`: progress saved in the browser
+- `content/curriculum.json`: storyboards for every planned lesson and the journeys they belong to
 - `src/app/api/chat/route.ts`: chat guide (open-source `deepseek/deepseek-v4.1-flash` via Vercel AI Gateway, served by Baseten with Fireworks as backup; authenticated with Vercel OIDC, so no API key is stored)
 
 ## Develop
