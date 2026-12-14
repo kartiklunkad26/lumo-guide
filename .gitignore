@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# chat eval runs
+/evals/chat/results/
+
+# local TypeSafe usage counter
+/.typesafe/

@@ -1,0 +1,3 @@
+# Never upload local secrets or local usage files with `vercel deploy`.
+.env*
+.typesafe/
