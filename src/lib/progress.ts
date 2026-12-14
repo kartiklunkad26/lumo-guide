@@ -20,7 +20,7 @@ export type LessonProgress = {
 
 export type Progress = Record<string, LessonProgress>;
 
-const EMPTY: Progress = {};
+const EMPTY: Progress = Object.freeze(Object.create(null));
 const listeners = new Set<() => void>();
 let cacheRaw: string | null | undefined;
 let cacheValue: Progress = EMPTY;
@@ -43,13 +43,30 @@ function mergeProgress(a: LessonProgress, b: LessonProgress): LessonProgress {
   };
 }
 
-/** Move progress saved under old lesson ids to the renamed ids. Scene ids didn't change. */
-function migrate(saved: Progress): Progress {
-  if (!Object.keys(saved).some((id) => id in RENAMED_LESSONS)) return saved;
-  const out: Progress = {};
+function isLessonProgress(p: unknown): p is LessonProgress {
+  if (!p || typeof p !== "object") return false;
+  const { seen, last, done, updatedAt } = p as Record<string, unknown>;
+  return (
+    Array.isArray(seen) &&
+    seen.every((s) => typeof s === "string") &&
+    typeof last === "string" &&
+    typeof done === "boolean" &&
+    typeof updatedAt === "number"
+  );
+}
+
+/**
+ * Keep only well-formed entries (storage is user-editable, so a bad entry is dropped
+ * rather than wiping everything), and move progress saved under old lesson ids to the
+ * renamed ids. Scene ids didn't change. A null-prototype map keeps keys like
+ * "constructor" or "__proto__" from matching inherited properties.
+ */
+function clean(saved: object): Progress {
+  const out = Object.create(null) as Progress;
   for (const [id, p] of Object.entries(saved)) {
-    const newId = RENAMED_LESSONS[id] ?? id;
-    out[newId] = out[newId] ? mergeProgress(out[newId], p) : p;
+    if (!isLessonProgress(p)) continue;
+    const newId = Object.hasOwn(RENAMED_LESSONS, id) ? RENAMED_LESSONS[id] : id;
+    out[newId] = Object.hasOwn(out, newId) ? mergeProgress(out[newId], p) : p;
   }
   return out;
 }
@@ -60,7 +77,7 @@ function snapshot(): Progress {
     cacheRaw = raw;
     try {
       const parsed = raw ? JSON.parse(raw) : EMPTY;
-      cacheValue = parsed && typeof parsed === "object" ? migrate(parsed as Progress) : EMPTY;
+      cacheValue = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? clean(parsed) : EMPTY;
     } catch {
       cacheValue = EMPTY;
     }
@@ -102,7 +119,7 @@ export function useProgress(): Progress {
 /** Record that a scene was viewed. Reaching the final scene marks the lesson done. */
 export function markSceneSeen(lessonId: string, sceneId: string, isFinal: boolean) {
   const all = snapshot();
-  const prev = all[lessonId];
+  const prev = Object.hasOwn(all, lessonId) ? all[lessonId] : undefined;
   if (prev && prev.last === sceneId && prev.seen.includes(sceneId) && (prev.done || !isFinal)) return;
   const seen = prev?.seen.includes(sceneId) ? prev.seen : [...(prev?.seen ?? []), sceneId];
   write({

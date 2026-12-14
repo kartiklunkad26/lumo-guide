@@ -1,4 +1,5 @@
 import curriculum from "../../content/curriculum.json";
+import { isHiddenLesson } from "./hidden";
 import { LESSONS } from "./index";
 
 export type Level = "beginner" | "intermediate" | "advanced";
@@ -31,7 +32,7 @@ function toJourney(j: (typeof curriculum.journeys)[number]): Journey {
     lessons: j.topics.map((id) => {
       const t = topics.get(id);
       if (!t) throw new Error(`Journey ${j.id} lists unknown lesson ${id}`);
-      return { id, title: t.title, promise: t.promise, level: t.level as Level, live: id in LESSONS };
+      return { id, title: t.title, promise: t.promise, level: t.level as Level, live: id in LESSONS && !isHiddenLesson(id) };
     }),
   };
 }

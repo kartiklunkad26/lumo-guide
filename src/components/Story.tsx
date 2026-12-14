@@ -221,38 +221,76 @@ function Chat({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  // The reply being streamed right now, so a new question, a scene change or
+  // leaving the page can stop it.
+  const inFlight = useRef<AbortController | null>(null);
 
   // Suggested questions follow the scene on screen; hide ones already asked.
   const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.content));
   const suggestions = (scenes.find((s) => s.id === currentScene)?.questions ?? []).filter((q) => !asked.has(q));
+  const waiting = busy && !msgs[msgs.length - 1]?.content;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [msgs, busy]);
 
+  // A reply is about the scene it was asked on: stop it when the scene changes or the chat unmounts.
+  useEffect(() => () => inFlight.current?.abort(), [currentScene]);
+
   async function send(text: string) {
     const q = text.trim();
-    if (!q || busy) return;
-    const next: Msg[] = [...msgs, { role: "user", content: q }];
-    setMsgs(next);
+    if (!q) return;
+    // Asking again mid-reply stops the old reply and keeps what had arrived.
+    inFlight.current?.abort();
+    const ctrl = new AbortController();
+    inFlight.current = ctrl;
+    const isCurrent = () => inFlight.current === ctrl;
+
+    const next: Msg[] = [...msgs.filter((m) => m.content), { role: "user", content: q }];
+    setMsgs([...next, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
     setError(null);
+    let reply = "";
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lessonId, messages: next, currentScene }),
+        body: JSON.stringify({ lessonId, messages: next, currentScene, stream: true }),
+        signal: ctrl.signal,
       });
-      const data = (await res.json()) as { reply?: string; error?: string };
-      if (!res.ok || data.error) throw new Error(data.error ?? "Request failed");
-      setMsgs([...next, { role: "assistant", content: data.reply || "…" }]);
+      if (!res.ok || !res.body) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? "Request failed");
+      }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        reply += value;
+        if (isCurrent()) setMsgs([...next, { role: "assistant", content: reply.trimStart() }]);
+      }
+      if (isCurrent()) setMsgs([...next, { role: "assistant", content: reply.trim() || "…" }]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
-      setMsgs(msgs);
-      setInput(q);
+      if (!isCurrent()) return; // replaced by a newer question; that one owns the chat now
+      if (ctrl.signal.aborted) {
+        // Scene changed or the chat closed. Keep a partial answer; if nothing came yet,
+        // take the question back so it can be asked on the new scene.
+        if (!reply.trim()) {
+          setMsgs(next.slice(0, -1));
+          setInput((cur) => cur || q);
+        }
+      } else {
+        // fetch and stream failures are TypeErrors with browser-specific text; our own errors carry the route's message.
+        setError(e instanceof TypeError || !(e instanceof Error) ? "Couldn't reach the guide. Try again." : e.message);
+        setMsgs(next.slice(0, -1));
+        setInput(q);
+      }
     } finally {
-      setBusy(false);
+      if (isCurrent()) {
+        inFlight.current = null;
+        setBusy(false);
+      }
     }
   }
 
@@ -264,19 +302,21 @@ function Chat({
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto px-5 py-2">
-        {msgs.map((m, n) => (
-          <div
-            key={n}
-            className={
-              m.role === "user"
-                ? "ml-8 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-950"
-                : "mr-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-200"
-            }
-          >
-            {m.content}
-          </div>
-        ))}
-        {busy && <p className="animate-pulse text-sm text-slate-500">Thinking…</p>}
+        {msgs.map((m, n) =>
+          m.content ? (
+            <div
+              key={n}
+              className={
+                m.role === "user"
+                  ? "ml-8 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-950"
+                  : "mr-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-200"
+              }
+            >
+              {m.content}
+            </div>
+          ) : null,
+        )}
+        {waiting && <p className="animate-pulse text-sm text-slate-500">Thinking…</p>}
         {error && <p className="text-sm text-red-400">{error}</p>}
         {!busy && suggestions.length > 0 && (
           <div className="space-y-1.5">
@@ -310,7 +350,7 @@ function Chat({
           className="flex-1 rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700 outline-none focus:ring-slate-400"
         />
         <button
-          disabled={busy || !input.trim()}
+          disabled={!input.trim()}
           className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-950 disabled:opacity-30"
         >
           Send
