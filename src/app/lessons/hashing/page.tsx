@@ -3,7 +3,7 @@ import { Story } from "@/components/Story";
 import { getLesson } from "@/lessons";
 import { journeyContext } from "@/lessons/journeys";
 
-const lesson = getLesson("instructions-hiding-in-the-data");
+const lesson = getLesson("hashing");
 
 export const metadata: Metadata = {
   title: `${lesson.title} · lumo.guide`,

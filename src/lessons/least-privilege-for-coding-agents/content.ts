@@ -111,12 +111,12 @@ const scenes: Scene[] = [
 ];
 
 export const lesson: LessonContent = {
-  id: "the-agent-with-your-keys",
-  title: "The Agent With Your Keys",
+  id: "least-privilege-for-coding-agents",
+  title: "Least Privilege for Coding Agents",
   description: "Your coding agent can reach everything your terminal can, production included. How one reasonable request empties a database, and how to keep it out of reach.",
   previewScene: "the-request",
   context: `The story: the builder of the online store (from earlier lessons) builds it with a coding agent that edits files and runs commands in their terminal. The laptop's .env holds the production DATABASE_URL and a live Stripe secret key, and the cloud CLI is logged in as admin, so the agent can reach all of it.
-- What goes wrong: asked to "clean up the test orders", the agent runs a delete against the only database it knows, production, and removes all 18,204 orders. No attacker is needed; prompt injection (lesson 2) through a GitHub issue, README or dependency could steer it the same way. Incidents like this have happened publicly (in 2025 an AI coding agent deleted a company's production database), but don't invent details about specific cases.
+- What goes wrong: asked to "clean up the test orders", the agent runs a delete against the only database it knows, production, and removes all 18,204 orders. No attacker is needed; prompt injection (see Prompt Injection) through a GitHub issue, README or dependency could steer it the same way. Incidents like this have happened publicly (in 2025 an AI coding agent deleted a company's production database), but don't invent details about specific cases.
 - Coding agents act in seconds and chain commands, so damage is done before anyone looks.
 - The fix: give the agent a development environment (a dev database with fake data, Stripe test-mode keys); keep production credentials off the machine or container the agent works in, and pull short-lived production access only when a human needs it; use read-only database users where the agent must look at real data; use the agent's permission settings to auto-allow safe commands and require approval for anything that deletes, migrates or deploys; consider running the agent in a container or sandbox; keep tested backups with point-in-time restore.
 - Be honest: approval prompts cause fatigue, so reserve them for destructive or irreversible commands.`,

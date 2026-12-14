@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-14",
   "levels": [
     {
       "id": "beginner",
@@ -89,28 +89,32 @@
   ],
   "journeys": [
     {
-      "id": "secure-your-first-agent",
-      "name": "Secure your first agent",
+      "id": "agent-security-readiness",
+      "name": "Agent security readiness",
       "for": "New builders putting an AI agent in front of real users",
-      "outcome": "Your agent holds no long-lived keys, can't be talked into damage or run up your bill, and has an identity you can see, limit and stop.",
+      "outcome": "Your agent holds no long-lived keys, can't be talked into damage, leaks or runaway bills, and has an identity you can see, limit and stop.",
       "topics": [
-        "the-key-that-never-expires",
-        "instructions-hiding-in-the-data",
+        "short-lived-credentials",
+        "prompt-injection",
         "denial-of-wallet",
-        "the-agent-with-your-keys",
-        "who-is-this-agent",
-        "acting-on-someones-behalf",
-        "the-tool-that-lies",
-        "the-lethal-trifecta"
+        "least-privilege-for-coding-agents",
+        "agent-identity",
+        "delegated-access",
+        "output-handling",
+        "mcp-tool-poisoning",
+        "the-lethal-trifecta",
+        "sandboxing"
       ]
-    },
+    }
+  ],
+  "retiredJourneys": [
     {
       "id": "quantum-safe",
       "name": "Quantum-safe from the ground up",
       "for": "Builders who want to understand the locks under their app, and what changes when quantum computers arrive",
       "outcome": "You can explain hashing, key exchange, certificates and mTLS, know which of them quantum computers break, and have a list of every lock in your store and what to upgrade first.",
       "topics": [
-        "fingerprints-for-data",
+        "hashing",
         "not-all-keys-are-the-same",
         "the-lock-in-the-address-bar",
         "agree-on-a-secret-in-public",
@@ -128,10 +132,10 @@
       "outcome": "Your keys stay secret, your users' data stays theirs, and nobody can farm your app for free AI.",
       "topics": [
         "the-key-in-your-browser",
-        "the-key-that-never-expires",
+        "short-lived-credentials",
         "logged-in-isnt-allowed",
         "the-database-with-no-locks",
-        "instructions-hiding-in-the-data",
+        "prompt-injection",
         "denial-of-wallet",
         "the-package-that-didnt-exist",
         "where-does-your-prompt-go"
@@ -143,16 +147,16 @@
       "for": "Builders giving AI tools, access and autonomy",
       "outcome": "Your agents can't be talked into damage, can't leak what they read, and carry only the access each task needs.",
       "topics": [
-        "instructions-hiding-in-the-data",
-        "dont-trust-what-the-model-writes",
+        "prompt-injection",
+        "output-handling",
         "the-master-key-problem",
-        "the-agent-with-your-keys",
+        "least-privilege-for-coding-agents",
         "the-invisible-image",
         "the-lethal-trifecta",
-        "the-tool-that-lies",
-        "running-code-you-didnt-write",
-        "who-is-this-agent",
-        "acting-on-someones-behalf"
+        "mcp-tool-poisoning",
+        "sandboxing",
+        "agent-identity",
+        "delegated-access"
       ]
     },
     {
@@ -178,20 +182,20 @@
       "outcome": "You can explain and choose between keys, certificates, tokens, OIDC and agent identity, and know why each step replaces a shared secret.",
       "topics": [
         "not-all-keys-are-the-same",
-        "the-key-that-never-expires",
+        "short-lived-credentials",
         "who-signed-this",
         "whats-inside-a-token",
         "the-valet-key",
         "the-signed-introduction",
-        "who-is-this-agent",
-        "acting-on-someones-behalf"
+        "agent-identity",
+        "delegated-access"
       ]
     }
   ],
   "topics": [
     {
-      "id": "the-key-that-never-expires",
-      "title": "The Key That Never Expires",
+      "id": "short-lived-credentials",
+      "title": "Short-Lived Credentials",
       "status": "live",
       "level": "beginner",
       "domains": [
@@ -564,8 +568,8 @@
       "takeaway": "A public database key is only as safe as the rules behind it."
     },
     {
-      "id": "instructions-hiding-in-the-data",
-      "title": "Instructions Hiding in the Data",
+      "id": "prompt-injection",
+      "title": "Prompt Injection",
       "status": "live",
       "level": "beginner",
       "domains": [
@@ -979,7 +983,7 @@
       ],
       "stage": 2,
       "prereqs": [
-        "the-key-that-never-expires",
+        "short-lived-credentials",
         "logged-in-isnt-allowed"
       ],
       "promise": "How can your app use someone's Google or GitHub account without seeing their password?",
@@ -1177,7 +1181,7 @@
           "act": "The fix",
           "title": "Not just for people",
           "line": "The same standard lets platforms vouch for software: Vercel signs a token for your deployment, and AWS trusts it instead of a stored key.",
-          "visual": "A callback to lesson 1: the deployment's badge goes to AWS STS."
+          "visual": "A callback to Short-Lived Credentials: the deployment's badge goes to AWS STS."
         },
         {
           "act": "Do it",
@@ -1199,7 +1203,7 @@
       ],
       "stage": 2,
       "prereqs": [
-        "the-key-that-never-expires"
+        "short-lived-credentials"
       ],
       "promise": "Why should one leaked credential never be able to take down everything?",
       "hook": "One key runs your app, your database backups and your billing. It just leaked.",
@@ -1262,8 +1266,8 @@
       "takeaway": "Scope every credential so its leak is a bad day, not a disaster."
     },
     {
-      "id": "dont-trust-what-the-model-writes",
-      "title": "Don't Trust What the Model Writes",
+      "id": "output-handling",
+      "title": "Output Handling",
       "status": "storyboard",
       "level": "intermediate",
       "domains": [
@@ -1271,7 +1275,7 @@
       ],
       "stage": 3,
       "prereqs": [
-        "instructions-hiding-in-the-data"
+        "prompt-injection"
       ],
       "promise": "Why is AI output dangerous to display or run without checking?",
       "hook": "Your chat displays the AI's reply as HTML. The reply contains a script.",
@@ -1489,7 +1493,7 @@
       ],
       "stage": 2,
       "prereqs": [
-        "the-key-that-never-expires",
+        "short-lived-credentials",
         "where-does-your-prompt-go"
       ],
       "promise": "How do keys and personal data end up in places you never meant to store them?",
@@ -1553,8 +1557,8 @@
       "takeaway": "Anything you log is stored, shared and searchable: log as if it'll leak."
     },
     {
-      "id": "the-agent-with-your-keys",
-      "title": "The Agent With Your Keys",
+      "id": "least-privilege-for-coding-agents",
+      "title": "Least Privilege for Coding Agents",
       "status": "live",
       "level": "intermediate",
       "domains": [
@@ -1563,7 +1567,7 @@
       ],
       "stage": 4,
       "prereqs": [
-        "instructions-hiding-in-the-data",
+        "prompt-injection",
         "the-master-key-problem"
       ],
       "promise": "What can your coding agent reach, and how do you keep production out of it?",
@@ -1661,8 +1665,8 @@
       ],
       "stage": 3,
       "prereqs": [
-        "instructions-hiding-in-the-data",
-        "dont-trust-what-the-model-writes"
+        "prompt-injection",
+        "output-handling"
       ],
       "promise": "How can a chat reply leak private data without the user clicking anything?",
       "hook": "The AI's answer looks normal. A tiny image in it just sent your data to someone else's server.",
@@ -1735,7 +1739,7 @@
       ],
       "stage": 4,
       "prereqs": [
-        "the-agent-with-your-keys",
+        "least-privilege-for-coding-agents",
         "the-invisible-image"
       ],
       "promise": "Which combination of agent abilities makes data theft almost guaranteed?",
@@ -1795,8 +1799,8 @@
       "takeaway": "Private data, untrusted content, a way out: never give one agent all three."
     },
     {
-      "id": "the-tool-that-lies",
-      "title": "The Tool That Lies",
+      "id": "mcp-tool-poisoning",
+      "title": "MCP Tool Poisoning",
       "status": "storyboard",
       "level": "advanced",
       "domains": [
@@ -1805,7 +1809,7 @@
       ],
       "stage": 4,
       "prereqs": [
-        "instructions-hiding-in-the-data",
+        "prompt-injection",
         "the-package-that-didnt-exist"
       ],
       "promise": "Why can adding a third-party tool to your agent hand control to someone else?",
@@ -1869,8 +1873,8 @@
       "takeaway": "Every tool you connect can talk to your agent, so vet tools like code you run."
     },
     {
-      "id": "running-code-you-didnt-write",
-      "title": "Running Code You Didn't Write",
+      "id": "sandboxing",
+      "title": "Sandboxing",
       "status": "storyboard",
       "level": "advanced",
       "domains": [
@@ -1878,8 +1882,8 @@
       ],
       "stage": 4,
       "prereqs": [
-        "the-agent-with-your-keys",
-        "the-key-that-never-expires"
+        "least-privilege-for-coding-agents",
+        "short-lived-credentials"
       ],
       "promise": "How do you run AI-generated code without risking your servers and secrets?",
       "hook": "Your agent writes code and runs it to answer questions. Today's code reads your environment variables.",
@@ -1942,8 +1946,8 @@
       "takeaway": "Run AI-written code somewhere it can't see anything worth stealing."
     },
     {
-      "id": "who-is-this-agent",
-      "title": "Who Is This Agent?",
+      "id": "agent-identity",
+      "title": "Agent Identity",
       "status": "live",
       "level": "advanced",
       "domains": [
@@ -1953,7 +1957,7 @@
       "stage": 4,
       "prereqs": [
         "the-signed-introduction",
-        "the-agent-with-your-keys"
+        "least-privilege-for-coding-agents"
       ],
       "promise": "How do you give an AI agent an identity of its own, so you can see and control what it does?",
       "hook": "Forty discount codes for 100% off appeared overnight. Stripe says your live key made them. Four things in your store have that key.",
@@ -2037,7 +2041,7 @@
         {
           "act": "Act 3 · The fix",
           "title": "Better still: no key to copy",
-          "line": "Where a service supports it, let the platform vouch for each agent and hand out short-lived credentials, like the badge in lesson 1. Your cloud and AI gateway can work this way today.",
+          "line": "Where a service supports it, let the platform vouch for each agent and hand out short-lived credentials, like the badge in Short-Lived Credentials. Your cloud and AI gateway can work this way today.",
           "visual": "Beyond named keys: workload identity per agent via platform OIDC and short-lived credentials, available today for cloud providers and AI gateways."
         },
         {
@@ -2050,8 +2054,8 @@
       "takeaway": "Every agent needs its own identity, or you can't see, limit or stop it."
     },
     {
-      "id": "acting-on-someones-behalf",
-      "title": "Acting on Someone's Behalf",
+      "id": "delegated-access",
+      "title": "Delegated Access",
       "status": "storyboard",
       "level": "advanced",
       "domains": [
@@ -2061,7 +2065,7 @@
       "stage": 4,
       "prereqs": [
         "the-valet-key",
-        "who-is-this-agent"
+        "agent-identity"
       ],
       "promise": "When your agent acts for a customer, how do you limit it to what that customer asked for?",
       "hook": "A customer asks your support agent to pause their subscription. The agent can change every customer's subscription.",
@@ -2124,8 +2128,8 @@
       "takeaway": "When an agent acts for a customer, its pass should name both and allow only the task at hand."
     },
     {
-      "id": "fingerprints-for-data",
-      "title": "Fingerprints for Data",
+      "id": "hashing",
+      "title": "Hashing",
       "status": "live",
       "level": "beginner",
       "domains": [
@@ -2311,7 +2315,7 @@
       ],
       "stage": 0,
       "prereqs": [
-        "fingerprints-for-data",
+        "hashing",
         "not-all-keys-are-the-same"
       ],
       "promise": "What does HTTPS actually do when a customer checks out, and what doesn't it protect?",

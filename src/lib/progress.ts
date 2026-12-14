@@ -4,6 +4,7 @@
 // (private windows, strict settings) everything still works, it just isn't remembered.
 
 import { useSyncExternalStore } from "react";
+import { RENAMED_LESSONS } from "./renamed-lessons";
 
 const KEY = "lumo.progress.v1";
 
@@ -32,13 +33,34 @@ function readRaw(): string | null {
   }
 }
 
+function mergeProgress(a: LessonProgress, b: LessonProgress): LessonProgress {
+  const [older, newer] = (a.updatedAt ?? 0) <= (b.updatedAt ?? 0) ? [a, b] : [b, a];
+  return {
+    seen: [...new Set([...(older.seen ?? []), ...(newer.seen ?? [])])],
+    last: newer.last,
+    done: Boolean(a.done || b.done),
+    updatedAt: newer.updatedAt,
+  };
+}
+
+/** Move progress saved under old lesson ids to the renamed ids. Scene ids didn't change. */
+function migrate(saved: Progress): Progress {
+  if (!Object.keys(saved).some((id) => id in RENAMED_LESSONS)) return saved;
+  const out: Progress = {};
+  for (const [id, p] of Object.entries(saved)) {
+    const newId = RENAMED_LESSONS[id] ?? id;
+    out[newId] = out[newId] ? mergeProgress(out[newId], p) : p;
+  }
+  return out;
+}
+
 function snapshot(): Progress {
   const raw = readRaw();
   if (raw !== cacheRaw) {
     cacheRaw = raw;
     try {
       const parsed = raw ? JSON.parse(raw) : EMPTY;
-      cacheValue = parsed && typeof parsed === "object" ? (parsed as Progress) : EMPTY;
+      cacheValue = parsed && typeof parsed === "object" ? migrate(parsed as Progress) : EMPTY;
     } catch {
       cacheValue = EMPTY;
     }

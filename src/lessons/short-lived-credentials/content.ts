@@ -140,11 +140,11 @@ const scenes: Scene[] = [
 ];
 
 export const lesson: LessonContent = {
-  id: "the-key-that-never-expires",
-  title: "The Key That Never Expires",
+  id: "short-lived-credentials",
+  title: "Short-Lived Credentials",
   description: "Why the cloud key behind your support agent can turn into a $46k bill overnight, and how short-lived credentials stop it.",
   previewScene: "llmjacking",
-  context: `The story: an online store's support agent (a Next.js app on Vercel that answers customers in a chat on the site) calls Claude on Amazon Bedrock in the builder's AWS account. The same store and agent appear throughout the "Secure your first agent" journey.
+  context: `The story: an online store's support agent (a Next.js app on Vercel that answers customers in a chat on the site) calls Claude on Amazon Bedrock in the builder's AWS account. The same store and agent appear throughout the "Agent security readiness" journey.
 - Long-lived AWS access keys (AKIA…) never expire, work for whoever holds them, and get copied everywhere (.env files, repos, Slack, CI logs). Public repos get scraped within minutes; platforms can be breached too (in April 2026 Vercel told customers to rotate environment variables after an incident). Attackers use stolen keys for "LLMjacking": running or reselling LLM access on the victim's bill, which can reach tens of thousands of dollars a day.
 - The fix is OIDC federation: Vercel issues a signed identity token per deployment (team, project, environment). AWS STS verifies it against a role whose trust policy is scoped to that project/environment and returns short-lived credentials (about an hour). Nothing long-lived is stored. Setup: add Vercel's OIDC issuer as an IAM identity provider, create a scoped role, use @vercel/oidc-aws-credentials-provider, then delete the old key.
 - Be honest: short-lived credentials can still be stolen, but only work briefly; scoping the role still matters. Third-party keys (Stripe, Supabase, LLM provider keys) are still long-lived secrets and need care.`,

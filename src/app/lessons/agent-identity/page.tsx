@@ -3,7 +3,7 @@ import { Story } from "@/components/Story";
 import { getLesson } from "@/lessons";
 import { journeyContext } from "@/lessons/journeys";
 
-const lesson = getLesson("who-is-this-agent");
+const lesson = getLesson("agent-identity");
 
 export const metadata: Metadata = {
   title: `${lesson.title} · lumo.guide`,

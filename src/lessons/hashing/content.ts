@@ -141,12 +141,12 @@ const scenes: Scene[] = [
 ];
 
 export const lesson: LessonContent = {
-  id: "fingerprints-for-data",
-  title: "Fingerprints for Data",
+  id: "hashing",
+  title: "Hashing",
   description:
     "What a hash is, why fast hashes give passwords away, and how salted, slow hashing keeps a leaked customer table from becoming leaked accounts.",
   previewScene: "guessing",
-  context: `The story: the online store (from the other lessons) has customer accounts. A copy of its customer table (email, name, address, password_hash) leaks and is posted on a forum. The store's sign-up code hashed passwords with plain SHA-256, no salt. This is the first lesson of the "Quantum-safe from the ground up" track (hashing, keys, HTTPS, key exchange, certificates, mTLS, harvest now decrypt later, post-quantum algorithms, crypto inventory).
+  context: `The story: the online store (from the other lessons) has customer accounts. A copy of its customer table (email, name, address, password_hash) leaks and is posted on a forum. The store's sign-up code hashed passwords with plain SHA-256, no salt. It isn't part of the main "Agent security readiness" journey; it's the first lesson of a planned deeper cryptography and post-quantum track (hashing, keys, HTTPS, key exchange, certificates, mTLS, harvest now decrypt later, post-quantum algorithms, crypto inventory).
 - A hash function (e.g. SHA-256) maps any input to a fixed-size fingerprint (256 bits, 64 hex characters). Deterministic; a one-character change gives an unrelated output; it can't be reversed; collisions are practically impossible to find for SHA-256. Hashing is not encryption: there's no key and no way back.
 - Hashes are everywhere: file and package integrity (package-lock.json "integrity" fields), git commit IDs, Stripe webhook signatures (HMAC-SHA256, a keyed hash), certificate and token signatures (which sign a hash of the data).
 - Password storage: store a fingerprint, hash the typed password at sign-in and compare. Attackers who steal the table guess: hash common passwords and compare. hashcat benchmarks on one RTX 4090 graphics card: about 22 billion SHA-256 guesses per second, versus about 184,000 per second for bcrypt at cost 5, so roughly 6,000 per second at cost 10. Argon2id is memory-hard, so graphics cards gain even less. Common passwords from wordlists crack in seconds against unsalted SHA-256; a long random password still survives.

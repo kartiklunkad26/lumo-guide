@@ -3,7 +3,7 @@ import { Story } from "@/components/Story";
 import { getLesson } from "@/lessons";
 import { journeyContext } from "@/lessons/journeys";
 
-const lesson = getLesson("the-key-that-never-expires");
+const lesson = getLesson("prompt-injection");
 
 export const metadata: Metadata = {
   title: `${lesson.title} · lumo.guide`,
