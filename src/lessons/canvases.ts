@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { Canvas as DenialOfWallet } from "./denial-of-wallet/Canvas";
+import { Canvas as FingerprintsForData } from "./fingerprints-for-data/Canvas";
 import { Canvas as InstructionsHidingInTheData } from "./instructions-hiding-in-the-data/Canvas";
 import { Canvas as TheAgentWithYourKeys } from "./the-agent-with-your-keys/Canvas";
 import { Canvas as TheKeyThatNeverExpires } from "./the-key-that-never-expires/Canvas";
@@ -12,4 +13,5 @@ export const CANVASES: Record<string, ComponentType<{ scene: string }>> = {
   "denial-of-wallet": DenialOfWallet,
   "the-agent-with-your-keys": TheAgentWithYourKeys,
   "who-is-this-agent": WhoIsThisAgent,
+  "fingerprints-for-data": FingerprintsForData,
 };

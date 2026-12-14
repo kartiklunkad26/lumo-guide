@@ -62,17 +62,28 @@ export default function Home() {
 
         {/* What's next */}
         <section className="mt-20">
-          <p className="text-sm font-medium uppercase tracking-widest text-slate-500">More journeys on the way</p>
+          <p className="text-sm font-medium uppercase tracking-widest text-slate-500">More journeys</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {others.map((j) => (
-              <div key={j.id} className="rounded-2xl p-6 ring-1 ring-slate-800">
-                <h3 className="font-semibold text-slate-200">{j.name}</h3>
-                <p className="mt-2 text-sm text-slate-400">{j.outcome}</p>
-                <p className="mt-3 text-xs text-slate-500">
-                  {j.lessons.length} lessons · {j.lessons.filter((l) => l.live).length} ready now
-                </p>
-              </div>
-            ))}
+            {others.map((j) => {
+              const start = j.lessons.find((l) => l.live);
+              return (
+                <div key={j.id} className="flex flex-col rounded-2xl p-6 ring-1 ring-slate-800">
+                  <h3 className="font-semibold text-slate-200">{j.name}</h3>
+                  <p className="mt-2 text-sm text-slate-400">{j.outcome}</p>
+                  <p className="mt-3 text-xs text-slate-500">
+                    {j.lessons.length} lessons · {j.lessons.filter((l) => l.live).length} ready now
+                  </p>
+                  {start && (
+                    <Link
+                      href={`/lessons/${start.id}`}
+                      className="mt-4 self-start text-sm font-medium text-emerald-300 hover:text-emerald-200"
+                    >
+                      Start: {start.title} →
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -80,7 +91,7 @@ export default function Home() {
         <section className="mt-24 grid gap-8 border-t border-slate-800 pt-12 sm:grid-cols-3">
           {[
             ["Watch the story", "One diagram that changes as the story unfolds, so you see where things go wrong."],
-            ["Ask anything", "A guide answers your questions and moves the diagram to the part that explains it."],
+            ["Ask anything", "A guide goes deeper on whatever is on screen, while you move through the story at your own pace."],
             ["Fix it", "Every lesson ends with the concrete steps to do it right in your own app."],
           ].map(([t, b]) => (
             <div key={t}>

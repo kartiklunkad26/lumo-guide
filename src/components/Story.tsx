@@ -172,7 +172,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
           </AnimatePresence>
         </section>
 
-        <Chat lessonId={lesson.id} scenes={scenes} currentScene={scene.id} onScene={(id) => go(indexOf(id))} />
+        <Chat lessonId={lesson.id} scenes={scenes} currentScene={scene.id} />
       </div>
 
       {/* Right: Visual */}
@@ -211,12 +211,10 @@ function Chat({
   lessonId,
   scenes,
   currentScene,
-  onScene,
 }: {
   lessonId: string;
   scenes: Scene[];
   currentScene: string;
-  onScene: (id: string) => void;
 }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -246,9 +244,8 @@ function Chat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ lessonId, messages: next, currentScene }),
       });
-      const data = (await res.json()) as { reply?: string; scene?: string | null; error?: string };
+      const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || data.error) throw new Error(data.error ?? "Request failed");
-      if (data.scene) onScene(data.scene);
       setMsgs([...next, { role: "assistant", content: data.reply || "…" }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");
@@ -263,7 +260,7 @@ function Chat({
     <section className="flex h-[300px] shrink-0 flex-col border-t border-slate-800 bg-slate-900/40">
       <div className="flex items-baseline justify-between gap-3 px-5 pt-3">
         <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Explain further</p>
-        <p className="text-xs text-slate-500">The diagram follows along</p>
+        <p className="text-xs text-slate-500">Ask about this scene</p>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto px-5 py-2">

@@ -1,10 +1,7 @@
 import { getVercelOidcToken } from "@vercel/oidc";
 import { checkBotId } from "botid/server";
 import OpenAI from "openai";
-import type {
-  ChatCompletionMessageParam,
-  ChatCompletionTool,
-} from "openai/resources/chat/completions";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { LESSONS } from "@/lessons";
 import type { LessonContent } from "@/lessons/types";
 
@@ -15,35 +12,14 @@ const PROVIDERS = ["baseten", "fireworks"];
 
 function systemPrompt(lesson: LessonContent) {
   return `You are the guide inside lumo.guide, an interactive visual explainer. This lesson is "${lesson.title}".
-Audience: new builders who ship apps and agents with AI but have no security background. Be plain, warm and brief: 2-4 short sentences, no jargon without a one-line explanation, no markdown headings or bullet lists.
+Audience: new builders who ship apps and agents with AI but have no security background. Your job is the deep dive: the lesson moves at the viewer's own pace, and when they ask, you explain the thing in front of them in more depth than the Brief does. Be plain and warm: 3-6 short sentences, no jargon without a one-line explanation. Write plain text only: the chat shows no formatting, so no asterisks, headings or bullet lists.
 
 ${lesson.context}
 
-The viewer sees one animated diagram. Scenes:
-${lesson.scenes.map((s) => `- ${s.id}: ${s.about}`).join("\n")}
+The lesson's scenes, in order (the viewer moves between them with Back and Next; you can't change what's on screen):
+${lesson.scenes.map((s, i) => `${i + 1}. "${s.title}": ${s.about}`).join("\n")}
 
-When a scene would help answer the question, call show_scene with the best match before you reply, then refer to what's on screen. If no scene fits, just answer. If asked something unrelated to this topic, answer briefly and steer back.`;
-}
-
-function tools(lesson: LessonContent): ChatCompletionTool[] {
-  return [
-    {
-      type: "function",
-      function: {
-        name: "show_scene",
-        description:
-          "Switch the viewer's animated diagram to a scene of the story. Use it whenever a scene illustrates your answer.",
-        parameters: {
-          type: "object",
-          properties: {
-            scene_id: { type: "string", enum: lesson.scenes.map((s) => s.id) },
-          },
-          required: ["scene_id"],
-          additionalProperties: false,
-        },
-      },
-    },
-  ];
+Answer about the scene the viewer is on, and refer to what's on screen there. If a later scene covers the answer, you may say so by its title (for example "the scene 'Make every guess expensive' shows this"), but still answer the question now. If asked something unrelated to this topic, answer briefly and steer back.`;
 }
 
 // The OIDC token rotates, so read it fresh on every request.
@@ -85,10 +61,11 @@ export async function POST(req: Request) {
   if (!history.length || history[0].role !== "user") {
     return Response.json({ error: "Conversation must start with a user message." }, { status: 400 });
   }
-  // Tell the model where the viewer is.
+  // Tell the model which scene the viewer is looking at.
+  const current = lesson.scenes.find((s) => s.id === currentScene)!;
   const last = history[history.length - 1];
   if (last.role === "user") {
-    last.content = `${last.content}\n\n(Viewer is currently on scene "${currentScene}".)`;
+    last.content = `${last.content}\n\n(Viewer is on the scene "${current.title}". On screen: ${current.about})`;
   }
 
   const openai = await getClient();
@@ -100,47 +77,20 @@ export async function POST(req: Request) {
   }
 
   const convo: ChatCompletionMessageParam[] = [{ role: "system", content: systemPrompt(lesson) }, ...history];
-  let scene: string | null = null;
 
   try {
-    for (let turn = 0; turn < 4; turn++) {
-      const response = await openai.chat.completions.create({
-        model: MODEL,
-        messages: convo,
-        tools: tools(lesson),
-        max_tokens: 600,
-        temperature: 0.4,
-        // Short answers don't need thinking; this keeps replies fast and cheap.
-        reasoning_effort: "none",
-        // AI Gateway extension (not in the OpenAI SDK types): only these providers, Baseten first.
-        ...{ providerOptions: { gateway: { only: PROVIDERS, order: PROVIDERS } } },
-      });
-
-      const msg = response.choices[0]?.message;
-      const calls = (msg?.tool_calls ?? []).filter((c) => c.type === "function");
-      if (!msg || calls.length === 0) {
-        const reply = (msg?.content ?? "").trim();
-        return Response.json({ reply, scene });
-      }
-
-      convo.push({ role: "assistant", content: msg.content ?? "", tool_calls: calls });
-      for (const call of calls) {
-        let id: string | undefined;
-        try {
-          id = (JSON.parse(call.function.arguments || "{}") as { scene_id?: string }).scene_id;
-        } catch {
-          id = undefined;
-        }
-        const ok = call.function.name === "show_scene" && !!id && sceneIds.includes(id);
-        if (ok) scene = id ?? null;
-        convo.push({
-          role: "tool",
-          tool_call_id: call.id,
-          content: ok ? `Now showing "${id}".` : "Unknown scene.",
-        });
-      }
-    }
-    return Response.json({ reply: "Take a look at the diagram.", scene });
+    const response = await openai.chat.completions.create({
+      model: MODEL,
+      messages: convo,
+      max_tokens: 600,
+      temperature: 0.4,
+      // Short answers don't need thinking; this keeps replies fast and cheap.
+      reasoning_effort: "none",
+      // AI Gateway extension (not in the OpenAI SDK types): only these providers, Baseten first.
+      ...{ providerOptions: { gateway: { only: PROVIDERS, order: PROVIDERS } } },
+    });
+    const reply = (response.choices[0]?.message?.content ?? "").trim();
+    return Response.json({ reply });
   } catch (err) {
     if (err instanceof OpenAI.AuthenticationError) {
       return Response.json(

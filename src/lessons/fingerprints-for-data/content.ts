@@ -1,0 +1,160 @@
+import type { LessonContent, Scene } from "../types";
+
+const scenes: Scene[] = [
+  {
+    id: "cold-open",
+    act: "Cold open",
+    title: "The password column",
+    line: "A copy of your store's customer table turns up on a forum: 12,400 rows. Whether your customers' passwords leaked too depends on one column.",
+    about: "Hook: the store's customer table (email, name, address, password_hash) is posted on a forum; the damage depends on how passwords were stored.",
+    questions: [
+      "How do customer tables end up on forums?",
+      "Is a leak like this my fault if I used a big platform?",
+      "What should I do in the first hour?",
+    ],
+    terms: [],
+  },
+  {
+    id: "fingerprint",
+    act: "Act 1 · The idea",
+    title: "A fingerprint for data",
+    line: "A hash turns any input, a password or a whole file, into a short fingerprint of the same size. The same input always gives the same fingerprint.",
+    callout: "Same input, same fingerprint. Any size in, same size out.",
+    about: "What a hash is: 'sunshine1' and a 2.4 MB invoice PDF both go through SHA-256 and come out as 64-character fingerprints.",
+    questions: [
+      "Where else does my app use hashes?",
+      "Can two different inputs have the same fingerprint?",
+      "Is hashing the same as encryption?",
+    ],
+    terms: ["hash", "sha-256"],
+  },
+  {
+    id: "one-way",
+    act: "Act 1 · The idea",
+    title: "Easy forwards, no way back",
+    line: "Change one character and the fingerprint changes completely. And there's no way to run a hash backwards from the fingerprint to the input.",
+    callout: "A fingerprint tells you nothing about what made it.",
+    about: "Two properties: 'sunshine1' and 'sunshine2' give unrelated fingerprints, and there is no way to compute the input from the fingerprint.",
+    questions: [
+      "Why can't a hash be reversed?",
+      "If it can't be reversed, how do passwords get cracked?",
+      "Why does one changed letter change everything?",
+    ],
+    terms: [],
+  },
+  {
+    id: "check-without-storing",
+    act: "Act 1 · The idea",
+    title: "Check a password without keeping it",
+    line: "So your store keeps the fingerprint, not the password. At sign-in it hashes what the customer typed and compares. Your sign-up code uses SHA-256, a fast, general-purpose hash.",
+    about: "How sign-in works: the typed password is hashed with SHA-256 and compared with the stored fingerprint; the store never keeps the password itself.",
+    questions: [
+      "Why not just store the password encrypted?",
+      "Is SHA-256 a bad hash?",
+      "How do I know how my app stores passwords?",
+    ],
+    terms: [],
+  },
+  {
+    id: "guessing",
+    act: "Act 2 · What goes wrong",
+    title: "Guess, hash, compare",
+    line: "Attackers can't reverse the fingerprints, so they guess. They hash lists of common passwords and look for matches. One graphics card tries billions of SHA-256 guesses a second.",
+    callout: "Fast is a feature for files. For passwords, it's a flaw.",
+    about: "Cracking: a wordlist of common passwords goes through a graphics card at about 22 billion SHA-256 guesses a second; four of five rows crack in seconds, and maya and ana share one fingerprint because they share a password.",
+    questions: [
+      "How fast can attackers really guess?",
+      "Why did two customers have the same fingerprint?",
+      "Would a long, random password survive?",
+    ],
+    terms: ["password-cracking"],
+  },
+  {
+    id: "reuse",
+    act: "Act 2 · What goes wrong",
+    title: "Your leak, their accounts",
+    line: "People reuse passwords. Cracked ones get tried on email, banks and other stores, so one leaked table opens doors far beyond your store.",
+    callout: "Your leak becomes your customers' problem everywhere.",
+    about: "Credential stuffing: the cracked email and password pairs are tried on email, banking and other store logins, and they work where people reused them.",
+    questions: [
+      "What is credential stuffing?",
+      "Do I have to tell customers about a leak?",
+      "How do other sites defend against this?",
+    ],
+    terms: ["credential-stuffing"],
+  },
+  {
+    id: "salt",
+    act: "Act 3 · The fix",
+    title: "A pinch of salt",
+    line: "Mix a random salt, different for every customer, into each password before hashing. The same password now gives different fingerprints, and precomputed lists of fingerprints are useless.",
+    callout: "Salt isn't secret. It turns one big job into one job per customer.",
+    about: "Salting: each row gets a random salt stored next to its hash; maya's and ana's identical passwords now have different fingerprints, and a precomputed table of common-password fingerprints no longer matches anything.",
+    questions: [
+      "Where do I store the salt?",
+      "Does the salt need to be secret?",
+      "Is salt enough on its own?",
+    ],
+    terms: ["salt"],
+  },
+  {
+    id: "slow",
+    act: "Act 3 · The fix",
+    title: "Make every guess expensive",
+    line: "Password hashes like Argon2id and bcrypt are slow on purpose. Your sign-in pays a few milliseconds once; an attacker pays it on every guess. Guessing drops from billions a second to thousands.",
+    callout: "Slow for you once. Slow for an attacker on every guess.",
+    about: "Slow hashing: the column switches to Argon2id; guess rates on one graphics card drop from about 22 billion a second for SHA-256 to thousands for bcrypt or Argon2id. Weak passwords can still fall, one customer at a time.",
+    questions: [
+      "Argon2id or bcrypt: which should I use?",
+      "Won't slow hashing slow down my sign-in?",
+      "Can weak passwords still be cracked?",
+    ],
+    terms: ["password-hash"],
+  },
+  {
+    id: "quantum",
+    act: "Looking ahead",
+    title: "Hashes hold up against quantum",
+    line: "Quantum computers will break some of today's locks, but not hashes. The best known quantum attack only speeds up guessing, and SHA-256 and slow password hashes keep a wide margin.",
+    callout: "The locks quantum computers do break come later in this track.",
+    about: "Quantum outlook: hashes, password hashing and symmetric encryption like AES-256 hold up; key exchange and signatures are what quantum computers threaten, covered later in the track.",
+    questions: [
+      "What will quantum computers actually break?",
+      "Should I switch to a different hash for quantum?",
+      "When might quantum computers arrive?",
+    ],
+    terms: ["quantum-computer"],
+  },
+  {
+    id: "how-to",
+    act: "Do it",
+    title: "Don't roll your own",
+    line: "Let your auth provider store passwords, or use Argon2id or bcrypt through a well-known library. Never plain text, fast hashes or encryption, and check what your generated sign-up code does.",
+    about: "Checklist: use an auth provider; otherwise Argon2id or bcrypt via a library with defaults; never plain text, a bare fast hash, or reversible encryption; review AI-generated sign-up code; offer passkeys.",
+    questions: [
+      "How do I move existing SHA-256 hashes to Argon2id?",
+      "Which auth providers handle this for me?",
+      "What are passkeys, and do they remove passwords?",
+    ],
+    terms: [],
+  },
+];
+
+export const lesson: LessonContent = {
+  id: "fingerprints-for-data",
+  title: "Fingerprints for Data",
+  description:
+    "What a hash is, why fast hashes give passwords away, and how salted, slow hashing keeps a leaked customer table from becoming leaked accounts.",
+  previewScene: "guessing",
+  context: `The story: the online store (from the other lessons) has customer accounts. A copy of its customer table (email, name, address, password_hash) leaks and is posted on a forum. The store's sign-up code hashed passwords with plain SHA-256, no salt. This is the first lesson of the "Quantum-safe from the ground up" track (hashing, keys, HTTPS, key exchange, certificates, mTLS, harvest now decrypt later, post-quantum algorithms, crypto inventory).
+- A hash function (e.g. SHA-256) maps any input to a fixed-size fingerprint (256 bits, 64 hex characters). Deterministic; a one-character change gives an unrelated output; it can't be reversed; collisions are practically impossible to find for SHA-256. Hashing is not encryption: there's no key and no way back.
+- Hashes are everywhere: file and package integrity (package-lock.json "integrity" fields), git commit IDs, Stripe webhook signatures (HMAC-SHA256, a keyed hash), certificate and token signatures (which sign a hash of the data).
+- Password storage: store a fingerprint, hash the typed password at sign-in and compare. Attackers who steal the table guess: hash common passwords and compare. hashcat benchmarks on one RTX 4090 graphics card: about 22 billion SHA-256 guesses per second, versus about 184,000 per second for bcrypt at cost 5, so roughly 6,000 per second at cost 10. Argon2id is memory-hard, so graphics cards gain even less. Common passwords from wordlists crack in seconds against unsalted SHA-256; a long random password still survives.
+- Without salt, identical passwords have identical fingerprints (one crack opens both accounts) and precomputed tables of common-password fingerprints work instantly. A salt is a random value per user, stored next to the hash, not secret; password-hashing libraries generate and store it for you.
+- Use a slow password hash: Argon2id (OWASP's first choice; minimum about 19 MiB memory, 2 iterations, parallelism 1), or bcrypt (cost 10 or more; inputs over 72 bytes are truncated), or scrypt; PBKDF2-HMAC-SHA256 with 600,000 iterations where FIPS compliance is required. On a laptop, Argon2id at those settings takes about 12 ms. Never store plain text, a bare fast hash (MD5, SHA-1, SHA-256), or reversibly encrypted passwords (whoever gets the key gets every password).
+- Credential stuffing: cracked email/password pairs are tried on other sites because people reuse passwords. Defenses: slow salted hashing, rate limiting sign-in, breached-password checks, MFA, passkeys.
+- Migrating from fast hashes: on each customer's next sign-in, verify against the old hash and re-store with Argon2id; or wrap existing hashes (Argon2id over the old SHA-256 output) right away, then upgrade on sign-in.
+- Auth providers (Clerk, Auth0, Supabase Auth, Firebase Auth and others) store passwords with slow salted hashes for you. AI-generated sign-up code sometimes uses a fast hash, so check it.
+- Quantum: Grover's algorithm gives at most a square-root speedup for brute-force search, so it doesn't break SHA-256 or slow password hashes in practice; NIST considers SHA-2 and SHA-3 secure. Symmetric encryption like AES-256 also holds. Quantum computers threaten public-key cryptography: key exchange and signatures, covered later in this track. Don't speculate about when large quantum computers will exist; NIST plans to retire today's public-key algorithms by 2035.`,
+  scenes,
+};

@@ -13,7 +13,7 @@ That means building the AI security muscle is tablestakes for everyone. Security
 Lumo Guide is meant to make learning about practical AI security concepts simple. 
 
 ## Content
-Right now the scope is focused on simple security lessons that are visually easy to understand. Each lesson is an animated story with a chat guide that moves the diagram as it answers.
+Right now the scope is focused on simple security lessons that are visually easy to understand. Each lesson is an animated story with a chat guide that explains whatever scene you're on in more depth.
 
 - `src/app/page.tsx`: landing page with the "Secure your first agent" journey and saved progress
 - `src/lessons/<lesson>/content.ts`: a lesson's scenes, key terms and chat context · `Canvas.tsx`: its animated diagram

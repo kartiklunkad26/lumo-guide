@@ -188,6 +188,34 @@ export const GLOSSARY = {
     term: "Revocation",
     definition: "Cancelling a credential so it stops working right away.",
   },
+  hash: {
+    term: "Hash",
+    definition: "A function that turns any input into a short, fixed-size fingerprint. The same input always gives the same fingerprint, and there's no way to run it backwards.",
+  },
+  "sha-256": {
+    term: "SHA-256",
+    definition: "A widely used general-purpose hash. Ideal for checking files haven't changed; far too fast on its own for storing passwords.",
+  },
+  "password-cracking": {
+    term: "Password cracking",
+    definition: "Recovering passwords from stolen hashes by guessing: hash likely passwords and look for matching fingerprints.",
+  },
+  "credential-stuffing": {
+    term: "Credential stuffing",
+    definition: "Trying email and password pairs leaked from one site on many other sites, because people reuse passwords.",
+  },
+  salt: {
+    term: "Salt",
+    definition: "A random value stored next to each password hash and mixed in before hashing, so identical passwords get different fingerprints. It doesn't need to be secret.",
+  },
+  "password-hash": {
+    term: "Password hashing",
+    definition: "Hashing that's slow on purpose, like Argon2id or bcrypt, so every guess costs an attacker real time and memory.",
+  },
+  "quantum-computer": {
+    term: "Quantum computer",
+    definition: "A computer using quantum effects that could solve certain math problems far faster than today's machines, including the math behind key exchange and signatures.",
+  },
 } as const satisfies Record<string, { term: string; definition: string }>;
 
 export type TermId = keyof typeof GLOSSARY;

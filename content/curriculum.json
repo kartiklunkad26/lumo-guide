@@ -105,6 +105,23 @@
       ]
     },
     {
+      "id": "quantum-safe",
+      "name": "Quantum-safe from the ground up",
+      "for": "Builders who want to understand the locks under their app, and what changes when quantum computers arrive",
+      "outcome": "You can explain hashing, key exchange, certificates and mTLS, know which of them quantum computers break, and have a list of every lock in your store and what to upgrade first.",
+      "topics": [
+        "fingerprints-for-data",
+        "not-all-keys-are-the-same",
+        "the-lock-in-the-address-bar",
+        "agree-on-a-secret-in-public",
+        "who-signed-this",
+        "both-sides-show-id",
+        "harvest-now-decrypt-later",
+        "new-locks-for-a-quantum-future",
+        "find-every-lock"
+      ]
+    },
+    {
       "id": "first-ai-app",
       "name": "Ship your first AI app",
       "for": "New builders shipping a chat or AI feature",
@@ -953,221 +970,6 @@
       "takeaway": "An AI's package suggestion is a lead, not a recommendation."
     },
     {
-      "id": "the-lock-in-the-address-bar",
-      "title": "The Lock in the Address Bar",
-      "status": "storyboard",
-      "level": "beginner",
-      "domains": [
-        "crypto"
-      ],
-      "stage": 0,
-      "prereqs": [],
-      "promise": "What does HTTPS actually protect, and what doesn't it?",
-      "hook": "The padlock means the connection is private. It doesn't mean the site is honest.",
-      "terms": [
-        {
-          "term": "Encryption",
-          "definition": "Scrambling data so only someone with the right key can read it."
-        },
-        {
-          "term": "TLS",
-          "definition": "The protocol behind HTTPS that encrypts traffic between a browser and a server."
-        },
-        {
-          "term": "Key exchange",
-          "definition": "How two sides agree on a shared secret key over a public network without ever sending the key."
-        },
-        {
-          "term": "Certificate",
-          "definition": "A signed document proving a server controls a domain, issued by an authority browsers trust."
-        }
-      ],
-      "scenes": [
-        {
-          "act": "Cold open",
-          "title": "Messages cross many hands",
-          "line": "Between your user and your server sit Wi-Fi routers, internet providers and networks you don't control.",
-          "visual": "A path through many network nodes; the message is visible at each."
-        },
-        {
-          "act": "The setup",
-          "title": "Agree on a secret in public",
-          "line": "Browser and server use key exchange to create a shared secret that eavesdroppers can't work out.",
-          "visual": "Two sides mix paint colors; the eavesdropper only sees the public mixes."
-        },
-        {
-          "act": "The catch",
-          "title": "Prove who's on the other end",
-          "line": "The server shows a certificate signed by an authority the browser trusts, so you know it's really your domain.",
-          "visual": "A certificate badge checked by the browser."
-        },
-        {
-          "act": "What goes wrong",
-          "title": "Sealed in transit",
-          "line": "Everything after that is encrypted. Routers in the middle see only scrambled bytes.",
-          "visual": "The open message becomes a sealed box moving through the nodes."
-        },
-        {
-          "act": "The fix",
-          "title": "What the lock doesn't cover",
-          "line": "HTTPS protects data in transit. It doesn't make a site trustworthy or protect data once it's stored.",
-          "visual": "A phishing site with a padlock; a database with no lock."
-        },
-        {
-          "act": "Do it",
-          "title": "Remember the key exchange",
-          "line": "Your host likely handles HTTPS for you. Remember the key exchange step: it's the part quantum computers threaten.",
-          "visual": "Checklist, with key exchange highlighted as a teaser for the quantum lessons."
-        }
-      ],
-      "takeaway": "HTTPS seals the envelope in transit; it doesn't vouch for what's inside or where it's kept."
-    },
-    {
-      "id": "not-all-keys-are-the-same",
-      "title": "Not All Keys Are the Same",
-      "status": "storyboard",
-      "level": "beginner",
-      "domains": [
-        "secrets",
-        "crypto"
-      ],
-      "stage": 0,
-      "prereqs": [],
-      "promise": "What do API keys, encryption keys and SSH keys have in common, and what makes them different?",
-      "hook": "Your app has an API key, an encryption key, an SSH key and a signing key. Only one half of one of them should ever be shared.",
-      "terms": [
-        {
-          "term": "Bearer secret",
-          "definition": "A credential that works for whoever holds it, like an API key or password. Having it is the only proof needed."
-        },
-        {
-          "term": "Symmetric key",
-          "definition": "One secret key that both locks and unlocks data, shared by everyone who needs to read it."
-        },
-        {
-          "term": "Key pair",
-          "definition": "A public key you can share and a private key you never do. What one locks, only the other unlocks."
-        },
-        {
-          "term": "Signing key",
-          "definition": "A private key used to sign data, so anyone with the matching public key can check who signed it and that nothing changed."
-        }
-      ],
-      "scenes": [
-        {
-          "act": "Cold open",
-          "title": "One word, four things",
-          "line": "Builders say 'key' for very different things, and mixing them up leads to mistakes.",
-          "visual": "A key ring with four keys: API key, encryption key, SSH key, signing key."
-        },
-        {
-          "act": "The setup",
-          "title": "Keys you hand over",
-          "line": "An API key is a bearer secret: you send it with every request, so every copy works for anyone.",
-          "visual": "The API key rides along with each request; copies pile up along the way."
-        },
-        {
-          "act": "The catch",
-          "title": "Keys that lock and unlock",
-          "line": "A symmetric key encrypts and decrypts with the same secret, so anyone who can read the data can also write data that looks genuine.",
-          "visual": "One key locks a box and the same key opens it."
-        },
-        {
-          "act": "What goes wrong",
-          "title": "Keys that come in pairs",
-          "line": "A key pair splits the job: share the public key freely, and the private key never leaves its owner.",
-          "visual": "Copies of the public key go out to many people; the private key stays in a vault."
-        },
-        {
-          "act": "The fix",
-          "title": "Prove without revealing",
-          "line": "With a private key you can sign or prove who you are without ever sending the secret, which is why it beats a bearer secret.",
-          "visual": "A signature is checked with only the public key; nothing secret travels."
-        },
-        {
-          "act": "Do it",
-          "title": "Pick the right key",
-          "line": "Prefer key pairs and short-lived tokens over shared bearer secrets, keep private keys in a key manager, and use one key per job.",
-          "visual": "Checklist."
-        }
-      ],
-      "takeaway": "A key you send can be copied; a key you only prove you hold is much harder to steal."
-    },
-    {
-      "id": "who-signed-this",
-      "title": "Who Signed This?",
-      "status": "storyboard",
-      "level": "intermediate",
-      "domains": [
-        "crypto",
-        "identity"
-      ],
-      "stage": 0,
-      "prereqs": [
-        "the-lock-in-the-address-bar",
-        "not-all-keys-are-the-same"
-      ],
-      "promise": "How does a certificate prove a server is who it says it is, and why do certificates keep expiring?",
-      "hook": "Your site goes down at 2 a.m. Nothing changed, except a certificate quietly expired.",
-      "terms": [
-        {
-          "term": "Certificate authority (CA)",
-          "definition": "An organization browsers trust to check domain ownership and sign certificates."
-        },
-        {
-          "term": "Chain of trust",
-          "definition": "Your certificate is signed by an intermediate, which is signed by a root the browser already trusts."
-        },
-        {
-          "term": "Certificate expiry",
-          "definition": "The date after which a certificate is rejected. Public certificate lifetimes are being cut to 47 days by 2029."
-        },
-        {
-          "term": "mTLS",
-          "definition": "Mutual TLS: both sides present certificates, so services and agents can prove who they are to each other."
-        }
-      ],
-      "scenes": [
-        {
-          "act": "Cold open",
-          "title": "A stranger's ID card",
-          "line": "When your browser connects, the server shows a certificate: an ID card saying which domain it is.",
-          "visual": "The server holds up a certificate card reading yourapp.com."
-        },
-        {
-          "act": "The setup",
-          "title": "Who vouches for it?",
-          "line": "The certificate is signed by an authority, whose own certificate is signed by a root your browser already trusts.",
-          "visual": "A chain from a root in the browser's trust store, through an intermediate, to your certificate."
-        },
-        {
-          "act": "The catch",
-          "title": "Checking the chain",
-          "line": "The browser verifies each signature up to a trusted root and checks the domain and dates match.",
-          "visual": "Checkmarks travel up the chain one link at a time."
-        },
-        {
-          "act": "What goes wrong",
-          "title": "When it fails",
-          "line": "Expired, mismatched or self-signed certificates break the chain: users get a full-page warning and automated clients just fail.",
-          "visual": "A red browser warning page; API calls failing in a log."
-        },
-        {
-          "act": "The fix",
-          "title": "Shorter lives, automatic renewal",
-          "line": "Public certificate lifetimes are shrinking step by step to 47 days by 2029, so renewal has to be automatic.",
-          "visual": "A timeline of maximum lifetimes: 398, 200, 100, then 47 days; a renewal bot takes over."
-        },
-        {
-          "act": "Do it",
-          "title": "Automate it",
-          "line": "Let your host or ACME automation renew certificates, monitor expiry, and use mTLS where your services and agents talk to each other.",
-          "visual": "Checklist."
-        }
-      ],
-      "takeaway": "A certificate is a signed ID card, so automate its renewal before it expires on you."
-    },
-    {
       "id": "the-valet-key",
       "title": "The Valet Key",
       "status": "storyboard",
@@ -1751,78 +1553,6 @@
       "takeaway": "Anything you log is stored, shared and searchable: log as if it'll leak."
     },
     {
-      "id": "harvest-now-decrypt-later",
-      "title": "Harvest Now, Decrypt Later",
-      "status": "storyboard",
-      "level": "intermediate",
-      "domains": [
-        "crypto"
-      ],
-      "stage": 0,
-      "prereqs": [
-        "the-lock-in-the-address-bar"
-      ],
-      "promise": "Why do quantum computers that don't exist yet matter for data you send today?",
-      "hook": "Someone is recording your encrypted traffic. They can't read it. They're willing to wait.",
-      "terms": [
-        {
-          "term": "Quantum computer",
-          "definition": "A computer using quantum effects that could solve certain math problems far faster than today's machines."
-        },
-        {
-          "term": "Public-key cryptography",
-          "definition": "Encryption using a public and private key pair, like RSA and elliptic curves. It powers key exchange and signatures."
-        },
-        {
-          "term": "Harvest now, decrypt later",
-          "definition": "Collecting encrypted data today to decrypt once quantum computers can break today's key exchange."
-        },
-        {
-          "term": "Shelf life",
-          "definition": "How long data must stay secret: minutes for a chat, decades for health records."
-        }
-      ],
-      "scenes": [
-        {
-          "act": "Cold open",
-          "title": "Recorded, not read",
-          "line": "Encrypted traffic can be copied off networks today, even if nobody can decrypt it yet.",
-          "visual": "Sealed envelopes get archived in a warehouse."
-        },
-        {
-          "act": "The setup",
-          "title": "What protects the seal",
-          "line": "HTTPS key exchange relies on math problems today's computers can't solve in any useful time.",
-          "visual": "The key exchange padlock, with math gears inside."
-        },
-        {
-          "act": "The catch",
-          "title": "A future machine",
-          "line": "A large enough quantum computer could solve those problems and unlock the recorded traffic.",
-          "visual": "A quantum machine opens the archived envelopes."
-        },
-        {
-          "act": "What goes wrong",
-          "title": "Does your data outlive the wait?",
-          "line": "If your data must stay secret for ten years or more, the risk to it starts now.",
-          "visual": "A timeline: how long data must stay secret overlaps when quantum might arrive."
-        },
-        {
-          "act": "The fix",
-          "title": "New locks already exist",
-          "line": "Post-quantum key exchange is standardized and already used by major browsers and CDNs.",
-          "visual": "A new padlock slots into the HTTPS diagram."
-        },
-        {
-          "act": "Do it",
-          "title": "Know your shelf life",
-          "line": "Find which data has a long shelf life, keep platforms and libraries updated, and prefer providers with post-quantum TLS.",
-          "visual": "Checklist."
-        }
-      ],
-      "takeaway": "Data with a long shelf life is already at risk, so the switch to new locks matters now."
-    },
-    {
       "id": "the-agent-with-your-keys",
       "title": "The Agent With Your Keys",
       "status": "live",
@@ -2394,6 +2124,548 @@
       "takeaway": "When an agent acts for a customer, its pass should name both and allow only the task at hand."
     },
     {
+      "id": "fingerprints-for-data",
+      "title": "Fingerprints for Data",
+      "status": "live",
+      "level": "beginner",
+      "domains": [
+        "crypto",
+        "data"
+      ],
+      "stage": 2,
+      "prereqs": [],
+      "promise": "What is a hash, and why does the way you store passwords decide what a leak gives away?",
+      "hook": "A copy of your store's customer table turns up on a forum: 12,400 rows. Whether your customers' passwords leaked too depends on one column.",
+      "terms": [
+        {
+          "term": "Hash",
+          "definition": "A function that turns any input into a short, fixed-size fingerprint. The same input always gives the same fingerprint, and there's no way to run it backwards."
+        },
+        {
+          "term": "SHA-256",
+          "definition": "A widely used general-purpose hash. Ideal for checking files haven't changed; far too fast on its own for storing passwords."
+        },
+        {
+          "term": "Password cracking",
+          "definition": "Recovering passwords from stolen hashes by guessing: hash likely passwords and look for matching fingerprints."
+        },
+        {
+          "term": "Credential stuffing",
+          "definition": "Trying email and password pairs leaked from one site on many other sites, because people reuse passwords."
+        },
+        {
+          "term": "Salt",
+          "definition": "A random value stored next to each password hash and mixed in before hashing, so identical passwords get different fingerprints. It doesn't need to be secret."
+        },
+        {
+          "term": "Password hashing",
+          "definition": "Hashing that's slow on purpose, like Argon2id or bcrypt, so every guess costs an attacker real time and memory."
+        },
+        {
+          "term": "Quantum computer",
+          "definition": "A computer using quantum effects that could solve certain math problems far faster than today's machines, including the math behind key exchange and signatures."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "The password column",
+          "line": "A copy of your store's customer table turns up on a forum: 12,400 rows. Whether your customers' passwords leaked too depends on one column.",
+          "visual": "Hook: the store's customer table (email, name, address, password_hash) is posted on a forum; the damage depends on how passwords were stored."
+        },
+        {
+          "act": "Act 1 · The idea",
+          "title": "A fingerprint for data",
+          "line": "A hash turns any input, a password or a whole file, into a short fingerprint of the same size. The same input always gives the same fingerprint.",
+          "visual": "What a hash is: 'sunshine1' and a 2.4 MB invoice PDF both go through SHA-256 and come out as 64-character fingerprints."
+        },
+        {
+          "act": "Act 1 · The idea",
+          "title": "Easy forwards, no way back",
+          "line": "Change one character and the fingerprint changes completely. And there's no way to run a hash backwards from the fingerprint to the input.",
+          "visual": "Two properties: 'sunshine1' and 'sunshine2' give unrelated fingerprints, and there is no way to compute the input from the fingerprint."
+        },
+        {
+          "act": "Act 1 · The idea",
+          "title": "Check a password without keeping it",
+          "line": "So your store keeps the fingerprint, not the password. At sign-in it hashes what the customer typed and compares. Your sign-up code uses SHA-256, a fast, general-purpose hash.",
+          "visual": "How sign-in works: the typed password is hashed with SHA-256 and compared with the stored fingerprint; the store never keeps the password itself."
+        },
+        {
+          "act": "Act 2 · What goes wrong",
+          "title": "Guess, hash, compare",
+          "line": "Attackers can't reverse the fingerprints, so they guess. They hash lists of common passwords and look for matches. One graphics card tries billions of SHA-256 guesses a second.",
+          "visual": "Cracking: a wordlist of common passwords goes through a graphics card at about 22 billion SHA-256 guesses a second; four of five rows crack in seconds, and maya and ana share one fingerprint because they share a password."
+        },
+        {
+          "act": "Act 2 · What goes wrong",
+          "title": "Your leak, their accounts",
+          "line": "People reuse passwords. Cracked ones get tried on email, banks and other stores, so one leaked table opens doors far beyond your store.",
+          "visual": "Credential stuffing: the cracked email and password pairs are tried on email, banking and other store logins, and they work where people reused them."
+        },
+        {
+          "act": "Act 3 · The fix",
+          "title": "A pinch of salt",
+          "line": "Mix a random salt, different for every customer, into each password before hashing. The same password now gives different fingerprints, and precomputed lists of fingerprints are useless.",
+          "visual": "Salting: each row gets a random salt stored next to its hash; maya's and ana's identical passwords now have different fingerprints, and a precomputed table of common-password fingerprints no longer matches anything."
+        },
+        {
+          "act": "Act 3 · The fix",
+          "title": "Make every guess expensive",
+          "line": "Password hashes like Argon2id and bcrypt are slow on purpose. Your sign-in pays a few milliseconds once; an attacker pays it on every guess. Guessing drops from billions a second to thousands.",
+          "visual": "Slow hashing: the column switches to Argon2id; guess rates on one graphics card drop from about 22 billion a second for SHA-256 to thousands for bcrypt or Argon2id. Weak passwords can still fall, one customer at a time."
+        },
+        {
+          "act": "Looking ahead",
+          "title": "Hashes hold up against quantum",
+          "line": "Quantum computers will break some of today's locks, but not hashes. The best known quantum attack only speeds up guessing, and SHA-256 and slow password hashes keep a wide margin.",
+          "visual": "Quantum outlook: hashes, password hashing and symmetric encryption like AES-256 hold up; key exchange and signatures are what quantum computers threaten, covered later in the track."
+        },
+        {
+          "act": "Do it",
+          "title": "Don't roll your own",
+          "line": "Let your auth provider store passwords, or use Argon2id or bcrypt through a well-known library. Never plain text, fast hashes or encryption, and check what your generated sign-up code does.",
+          "visual": "Checklist: use an auth provider; otherwise Argon2id or bcrypt via a library with defaults; never plain text, a bare fast hash, or reversible encryption; review AI-generated sign-up code; offer passkeys."
+        }
+      ],
+      "takeaway": "Store a slow, salted fingerprint of each password, never the password itself."
+    },
+    {
+      "id": "not-all-keys-are-the-same",
+      "title": "Not All Keys Are the Same",
+      "status": "storyboard",
+      "level": "beginner",
+      "domains": [
+        "secrets",
+        "crypto"
+      ],
+      "stage": 0,
+      "prereqs": [],
+      "promise": "What's the difference between an API key, an encryption key and a key pair, and which ones do quantum computers threaten?",
+      "hook": "Your store runs on four keys: a Stripe secret key, a key that encrypts backups, an SSH key for deploys and a key that signs login sessions. Only one half of one of them is meant to be shared.",
+      "terms": [
+        {
+          "term": "Bearer secret",
+          "definition": "A credential that works for whoever holds it, like an API key or password. Having it is the only proof needed."
+        },
+        {
+          "term": "Symmetric key",
+          "definition": "One secret key that both locks and unlocks data, shared by everyone who needs to read it."
+        },
+        {
+          "term": "Key pair",
+          "definition": "A public key you can share and a private key you never do. What one does, only the other can check or undo."
+        },
+        {
+          "term": "Digital signature",
+          "definition": "Proof made with a private key that anyone holding the public key can check: who signed, and that nothing changed."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "Four keys, one word",
+          "line": "Your store's Stripe key, backup key, deploy key and session-signing key are all called keys, and they work in very different ways.",
+          "visual": "A key ring with four labelled keys."
+        },
+        {
+          "act": "The setup",
+          "title": "Keys you hand over",
+          "line": "The Stripe secret key is a bearer secret: it travels with every request, so every copy works for anyone.",
+          "visual": "The key rides along with each request; copies pile up in logs."
+        },
+        {
+          "act": "The catch",
+          "title": "Keys that lock and unlock",
+          "line": "The backup key is symmetric: the same secret encrypts and decrypts, so everyone who can read backups holds the whole key.",
+          "visual": "One key locks the backup box; the same key opens it."
+        },
+        {
+          "act": "What goes wrong",
+          "title": "Keys that come in pairs",
+          "line": "The deploy key and the session-signing key are key pairs: the public half goes anywhere, the private half never leaves.",
+          "visual": "Public keys copied out to many places; the private key stays in a vault."
+        },
+        {
+          "act": "The fix",
+          "title": "Prove without revealing",
+          "line": "A private key signs; anyone with the public key can check the signature. Nothing secret crosses the wire, which is why it beats a bearer secret.",
+          "visual": "A signature checked with only the public key."
+        },
+        {
+          "act": "Do it",
+          "title": "Know which is which",
+          "line": "Prefer key pairs and short-lived tokens over shared bearer secrets, keep private keys in a key manager, and note which keys are pairs: those are the ones quantum computers threaten.",
+          "visual": "Checklist, with the key pairs marked for later in the track."
+        }
+      ],
+      "takeaway": "A key you send can be copied; a key you only prove you hold is much harder to steal."
+    },
+    {
+      "id": "the-lock-in-the-address-bar",
+      "title": "The Lock in the Address Bar",
+      "status": "storyboard",
+      "level": "beginner",
+      "domains": [
+        "crypto"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "fingerprints-for-data",
+        "not-all-keys-are-the-same"
+      ],
+      "promise": "What does HTTPS actually do when a customer checks out, and what doesn't it protect?",
+      "hook": "A customer checks out on café Wi-Fi. Every byte passes through a router you don't control.",
+      "terms": [
+        {
+          "term": "Encryption",
+          "definition": "Scrambling data so only someone with the right key can read it."
+        },
+        {
+          "term": "TLS",
+          "definition": "The protocol behind HTTPS that encrypts traffic between a browser and a server."
+        },
+        {
+          "term": "Key exchange",
+          "definition": "How two sides agree on a shared secret key over a public network without ever sending the key."
+        },
+        {
+          "term": "Certificate",
+          "definition": "A signed document saying which domain a public key belongs to, issued by an authority browsers trust."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "Messages cross many hands",
+          "line": "Between the customer and your store sit the café router, internet providers and networks you don't control.",
+          "visual": "A path through many network nodes; the card number is visible at each."
+        },
+        {
+          "act": "The setup",
+          "title": "Agree on a secret in public",
+          "line": "First, the browser and your store agree on a fresh secret key, even though everyone in between can see the conversation.",
+          "visual": "Two sides mix paint colors; the watcher sees only the mixes."
+        },
+        {
+          "act": "The catch",
+          "title": "Prove who's on the other end",
+          "line": "Next, your store shows a certificate and proves it holds the matching private key, so the browser knows it's really your domain.",
+          "visual": "A certificate badge checked by the browser."
+        },
+        {
+          "act": "What goes wrong",
+          "title": "Sealed in transit",
+          "line": "Everything after that is encrypted with the shared key. The café router sees only scrambled bytes.",
+          "visual": "The open message becomes a sealed box moving through the nodes."
+        },
+        {
+          "act": "The fix",
+          "title": "What the lock doesn't cover",
+          "line": "HTTPS protects data on the way. It doesn't make a site honest, and it doesn't protect the order once it's stored in your database.",
+          "visual": "A phishing site with a padlock; a database with no lock."
+        },
+        {
+          "act": "Do it",
+          "title": "Three jobs to remember",
+          "line": "Agree on a key, prove who you are, seal the data. Your host handles HTTPS for you. The next lessons open up the first two jobs, because those are what quantum computers threaten.",
+          "visual": "Recap of the three jobs, with key exchange and certificates highlighted."
+        }
+      ],
+      "takeaway": "HTTPS agrees on a key, proves who's talking and seals the data in transit; it doesn't vouch for what's inside or where it's kept."
+    },
+    {
+      "id": "agree-on-a-secret-in-public",
+      "title": "Agree on a Secret in Public",
+      "status": "storyboard",
+      "level": "intermediate",
+      "domains": [
+        "crypto"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "the-lock-in-the-address-bar"
+      ],
+      "promise": "How can a browser and your store agree on a secret key while someone copies every message?",
+      "hook": "Before checkout can be encrypted, the browser and your store have to agree on a key, and the café router copies every message they send.",
+      "terms": [
+        {
+          "term": "Diffie-Hellman",
+          "definition": "The classic key exchange: each side combines a private value with the other's public one, and both arrive at the same secret."
+        },
+        {
+          "term": "Ephemeral key",
+          "definition": "A key made for one connection and thrown away afterwards."
+        },
+        {
+          "term": "Forward secrecy",
+          "definition": "Stealing a server's long-term key later can't unlock recorded traffic, because each connection used throwaway keys."
+        },
+        {
+          "term": "Session key",
+          "definition": "The shared symmetric key that encrypts everything for the rest of a connection."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "The first message is in the clear",
+          "line": "There's no shared key yet, so the opening messages travel unencrypted, and the café router copies them all.",
+          "visual": "Browser and store at either end, a router in the middle recording every message."
+        },
+        {
+          "act": "The setup",
+          "title": "Mix paint in public",
+          "line": "Each side keeps a secret color, mixes it with a shared public one and swaps the mixes. Adding its own secret again, each ends up with the same color; the watcher can't unmix.",
+          "visual": "The paint-mixing animation, with the watcher holding only the public mixes."
+        },
+        {
+          "act": "The catch",
+          "title": "Hard math, not a hidden key",
+          "line": "Real key exchange uses math that's easy one way and practically impossible to reverse with today's computers, like the X25519 curve.",
+          "visual": "The paint becomes numbers; a one-way arrow with a padlock."
+        },
+        {
+          "act": "What goes wrong",
+          "title": "A stolen key, years later",
+          "line": "Old-style HTTPS sent the session key locked with the server's long-term key. Steal that key years later and every recording opens.",
+          "visual": "An archive of recorded sessions unlocking one after another."
+        },
+        {
+          "act": "The fix",
+          "title": "Fresh secrets every time",
+          "line": "Modern TLS makes throwaway keys for each connection and deletes them afterwards, so a stolen server key unlocks nothing recorded.",
+          "visual": "Each session gets its own key that dissolves after use."
+        },
+        {
+          "act": "Do it",
+          "title": "The part quantum threatens",
+          "line": "TLS 1.3 always works this way, and your host turns it on. But the one-way math is exactly what a quantum computer could reverse, so key exchange is being replaced first.",
+          "visual": "Checklist, with the one-way math cracking under a quantum computer."
+        }
+      ],
+      "takeaway": "Key exchange makes a fresh secret for every connection, and it's the first lock quantum computers threaten."
+    },
+    {
+      "id": "who-signed-this",
+      "title": "Who Signed This?",
+      "status": "storyboard",
+      "level": "intermediate",
+      "domains": [
+        "crypto",
+        "identity"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "agree-on-a-secret-in-public"
+      ],
+      "promise": "How does a certificate prove a server really is your store, and why do certificates keep expiring sooner?",
+      "hook": "A fake hotspot answers your customer's browser as yourstore.com. The key exchange works perfectly, with the attacker.",
+      "terms": [
+        {
+          "term": "Certificate authority (CA)",
+          "definition": "An organization browsers trust to check who controls a domain and sign certificates for it."
+        },
+        {
+          "term": "Chain of trust",
+          "definition": "Your certificate is signed by an intermediate, which is signed by a root the browser already trusts."
+        },
+        {
+          "term": "Proof of possession",
+          "definition": "During the handshake the server signs with its private key, proving the certificate is really its own and not a copy."
+        },
+        {
+          "term": "Certificate lifetime",
+          "definition": "How long a certificate is valid. Public certificates are capped at 200 days since March 2026, falling to 47 days by 2029."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "A secret with the wrong party",
+          "line": "Key exchange gives you a private line, but not who's on the other end. A fake hotspot can complete it as easily as your store.",
+          "visual": "Browser, a fake hotspot and the real store; a perfect key exchange with the wrong box."
+        },
+        {
+          "act": "The setup",
+          "title": "An ID card for a domain",
+          "line": "Your store's server shows a certificate: its public key and its domain, signed by a certificate authority.",
+          "visual": "The server holds up a card: yourstore.com, public key, signed by a CA."
+        },
+        {
+          "act": "The catch",
+          "title": "Who vouches for the voucher?",
+          "line": "The browser checks each signature up the chain to a root it already trusts, and that the domain and dates match.",
+          "visual": "Checkmarks climb from the certificate through an intermediate to a root."
+        },
+        {
+          "act": "What goes wrong",
+          "title": "A copy isn't enough",
+          "line": "Certificates are public, so the hotspot can copy yours. It also has to sign the handshake with the private key, and that it can't do.",
+          "visual": "The fake hotspot holds a copied certificate; the signature check fails; the browser warns."
+        },
+        {
+          "act": "The fix",
+          "title": "Shorter lives, automatic renewal",
+          "line": "Public certificate lifetimes dropped to 200 days in March 2026, will drop to 100 in 2027 and to 47 by 2029, so renewal has to be automatic.",
+          "visual": "A timeline of maximum lifetimes: 398, 200, 100, 47 days; a renewal bot takes over."
+        },
+        {
+          "act": "Do it",
+          "title": "Let your host handle it",
+          "line": "Use your host's automatic certificates, monitor expiry on anything you run yourself, and keep private keys off laptops. These signatures are the second lock quantum computers threaten.",
+          "visual": "Checklist."
+        }
+      ],
+      "takeaway": "A certificate is a signed ID card, and the handshake proves the server holds its private key."
+    },
+    {
+      "id": "both-sides-show-id",
+      "title": "Both Sides Show ID",
+      "status": "storyboard",
+      "level": "intermediate",
+      "domains": [
+        "crypto",
+        "identity",
+        "agents"
+      ],
+      "stage": 4,
+      "prereqs": [
+        "who-signed-this"
+      ],
+      "promise": "How can your support agent prove it speaks for your store to a partner's API, without sending a key a log can leak?",
+      "hook": "Forty parcels shipped overnight to an address you've never seen. The warehouse says your store asked for them.",
+      "terms": [
+        {
+          "term": "mTLS",
+          "definition": "Mutual TLS: both sides present certificates and prove they hold the private keys, not just the server."
+        },
+        {
+          "term": "Client certificate",
+          "definition": "A certificate that identifies the caller, such as your store, to the service it calls."
+        },
+        {
+          "term": "Private CA",
+          "definition": "A certificate authority you or a partner run for your own systems, trusted only by them and not by browsers."
+        },
+        {
+          "term": "Workload identity",
+          "definition": "An identity the platform gives a running service or agent, often as short-lived certificates or tokens, so there's no key file to copy."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "Shipped by 'you'",
+          "line": "The warehouse's API ships whatever your store asks for. Overnight it got 40 reship requests carrying your store's API key.",
+          "visual": "A warehouse log: 40 reships to one unknown address, each with the store's key."
+        },
+        {
+          "act": "The setup",
+          "title": "One-way ID",
+          "line": "Your support agent reships lost orders through the warehouse API. HTTPS proves the warehouse is real, but the warehouse only knows you by a key in each request.",
+          "visual": "Agent to warehouse: the warehouse shows a certificate; the agent sends a bearer key."
+        },
+        {
+          "act": "The catch",
+          "title": "A key in every request",
+          "line": "Because the key travels with every call, copies end up in logs and traces. One copy is all it takes.",
+          "visual": "The key appears in a log line; someone copies it and calls the warehouse."
+        },
+        {
+          "act": "What goes wrong",
+          "title": "Both sides show ID",
+          "line": "With mutual TLS, your store also presents a certificate and signs the handshake with its private key. Nothing reusable crosses the wire or lands in a log.",
+          "visual": "Two certificate badges checked in the handshake; the copied log line gets nowhere."
+        },
+        {
+          "act": "The fix",
+          "title": "Your own certificate authority",
+          "line": "Client certificates come from a private CA, the partner's or yours; public CAs are dropping them, and Let's Encrypt stopped in 2026. For your own services and agents, workload identity can issue them automatically.",
+          "visual": "The warehouse's private CA signs the store's certificate; a platform issues short-lived certificates to each agent."
+        },
+        {
+          "act": "Do it",
+          "title": "Short lives, narrow rights",
+          "line": "Keep the private key in a secret store, renew certificates automatically, and still check what each caller may do: mTLS proves who's calling, not what they're allowed.",
+          "visual": "Checklist."
+        }
+      ],
+      "takeaway": "mTLS lets your agent prove who it is without sending anything a log can leak."
+    },
+    {
+      "id": "harvest-now-decrypt-later",
+      "title": "Harvest Now, Decrypt Later",
+      "status": "storyboard",
+      "level": "intermediate",
+      "domains": [
+        "crypto"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "agree-on-a-secret-in-public"
+      ],
+      "promise": "Why do quantum computers that don't exist yet matter for your store's traffic today?",
+      "hook": "Someone is recording your store's encrypted traffic: checkouts, support chats, customer addresses. They can't read it. They're willing to wait.",
+      "terms": [
+        {
+          "term": "Quantum computer",
+          "definition": "A computer using quantum effects that could solve certain math problems far faster than today's machines."
+        },
+        {
+          "term": "Public-key cryptography",
+          "definition": "Cryptography using key pairs, like RSA and elliptic curves. It powers key exchange and signatures."
+        },
+        {
+          "term": "Harvest now, decrypt later",
+          "definition": "Recording encrypted traffic today to decrypt once a quantum computer can break the key exchange that protected it."
+        },
+        {
+          "term": "Shelf life",
+          "definition": "How long data must stay secret: minutes for a coupon code, decades for someone's health or identity."
+        }
+      ],
+      "scenes": [
+        {
+          "act": "Cold open",
+          "title": "Recorded, not read",
+          "line": "Encrypted traffic can be copied off networks today, even though nobody can decrypt it yet.",
+          "visual": "Sealed envelopes from the store get archived in a warehouse."
+        },
+        {
+          "act": "The setup",
+          "title": "What protects the seal",
+          "line": "Each recording is protected by its key exchange: one-way math today's computers can't reverse.",
+          "visual": "The key exchange padlock, with math gears inside."
+        },
+        {
+          "act": "The catch",
+          "title": "A future machine",
+          "line": "A large enough quantum computer could reverse that math, recover the session keys and open the archive. Nobody knows when; standards bodies plan to retire today's methods by 2035.",
+          "visual": "A quantum machine opens the archived envelopes."
+        },
+        {
+          "act": "What goes wrong",
+          "title": "Does your data outlive the wait?",
+          "line": "If data must stay secret longer than it'll take quantum computers to arrive, it's already at risk. A coupon code isn't; a customer's identity details might be.",
+          "visual": "Two timelines: data shelf life against quantum arrival, overlapping for some data."
+        },
+        {
+          "act": "The fix",
+          "title": "New locks already exist",
+          "line": "Post-quantum key exchange is standardized and already protects most browser traffic, including the hop from your customers to Vercel.",
+          "visual": "A new padlock slots into the HTTPS diagram."
+        },
+        {
+          "act": "Do it",
+          "title": "Know your shelf life",
+          "line": "Note which data needs to stay secret for years, keep platforms and libraries updated, and check that every hop carrying it uses post-quantum key exchange.",
+          "visual": "Checklist."
+        }
+      ],
+      "takeaway": "Data with a long shelf life is already at risk, so the switch to new key exchange matters now."
+    },
+    {
       "id": "new-locks-for-a-quantum-future",
       "title": "New Locks for a Quantum Future",
       "status": "storyboard",
@@ -2403,57 +2675,58 @@
       ],
       "stage": 0,
       "prereqs": [
-        "harvest-now-decrypt-later"
+        "harvest-now-decrypt-later",
+        "who-signed-this"
       ],
-      "promise": "What changes in post-quantum cryptography, and what do builders need to do?",
-      "hook": "Your browser may already be using a lock that's built to resist quantum computers.",
+      "promise": "What are the new post-quantum locks, what's already switched over, and what's still to come?",
+      "hook": "The page you're reading reached you over a quantum-safe key exchange. Its certificate is still signed the old way.",
       "terms": [
         {
           "term": "PQC",
-          "definition": "Post-quantum cryptography: new algorithms designed to resist attacks from quantum computers."
+          "definition": "Post-quantum cryptography: algorithms designed to resist attacks from quantum computers."
         },
         {
           "term": "ML-KEM",
-          "definition": "The NIST-standardized post-quantum key exchange method (FIPS 203), formerly called Kyber."
+          "definition": "The NIST-standardized post-quantum key exchange (FIPS 203), formerly called Kyber."
         },
         {
           "term": "ML-DSA",
-          "definition": "The NIST-standardized post-quantum signature method (FIPS 204), formerly called Dilithium."
+          "definition": "The NIST-standardized post-quantum signature (FIPS 204), formerly called Dilithium."
         },
         {
           "term": "Hybrid key exchange",
-          "definition": "Combining a classic method with a post-quantum one, so the connection stays safe if either holds."
+          "definition": "Running a classic key exchange and a post-quantum one together, so the connection stays safe if either holds."
         }
       ],
       "scenes": [
         {
           "act": "Cold open",
-          "title": "Two jobs for public-key crypto",
-          "line": "It agrees on secret keys (key exchange) and proves identity (signatures).",
-          "visual": "Two kinds of lock side by side."
+          "title": "Two jobs, two new locks",
+          "line": "Public-key crypto does two jobs: key exchange and signatures. Each gets a new standard: ML-KEM and ML-DSA.",
+          "visual": "Two locks side by side, each with its replacement."
         },
         {
           "act": "The setup",
-          "title": "Key exchange first",
-          "line": "Recorded traffic is the urgent risk, so key exchange is being replaced first.",
-          "visual": "The harvest warehouse returns; key exchange is highlighted."
+          "title": "Hybrid, to be safe twice",
+          "line": "Browsers don't trust the new math alone yet. They combine X25519 with ML-KEM, so an attacker has to break both.",
+          "visual": "Two keys combined into one session key."
         },
         {
           "act": "The catch",
-          "title": "Signatures are harder",
-          "line": "Post-quantum signatures and keys are much larger, which affects certificates, tokens and speed.",
-          "visual": "Size bars: classic signature versus post-quantum signature."
+          "title": "Already switched on",
+          "line": "Chrome, Firefox and Safari use hybrid key exchange by default, and so do Vercel and Cloudflare. Some APIs your server calls haven't switched yet.",
+          "visual": "The store's connections, most showing the hybrid lock."
         },
         {
           "act": "What goes wrong",
-          "title": "Hybrid is already here",
-          "line": "Major browsers and CDNs already combine a classic key exchange with ML-KEM by default.",
-          "visual": "An HTTPS handshake showing both locks working together."
+          "title": "Signatures are much bigger",
+          "line": "A post-quantum signature is dozens of times larger than today's, and a certificate chain carries several. Browsers are testing new certificate formats before switching.",
+          "visual": "Size bars: Ed25519 signature 64 bytes vs ML-DSA 2,420 bytes."
         },
         {
           "act": "The fix",
           "title": "Mostly an upgrade, not a rewrite",
-          "line": "For most apps, protection arrives through updated TLS libraries, platforms and SDKs rather than new code.",
+          "line": "For most apps, protection arrives through updated runtimes, TLS libraries and platforms rather than new code.",
           "visual": "Dependency upgrade arrows flowing into the app."
         },
         {
@@ -2463,7 +2736,7 @@
           "visual": "Checklist."
         }
       ],
-      "takeaway": "The new locks are standardized and shipping; your job is mostly to stay on platforms that use them."
+      "takeaway": "Key exchange has already switched for most traffic; signatures are next, and your part is mostly staying current."
     },
     {
       "id": "find-every-lock",
@@ -2476,22 +2749,22 @@
       "stage": 0,
       "prereqs": [
         "new-locks-for-a-quantum-future",
-        "whats-inside-a-token"
+        "both-sides-show-id"
       ],
-      "promise": "How do you find every place your app relies on cryptography that will need to change?",
-      "hook": "You can't change locks you don't know you have.",
+      "promise": "How do you list every place your store relies on cryptography, and decide what to upgrade first?",
+      "hook": "You can't change locks you don't know you have, and your store has more than you think.",
       "terms": [
         {
           "term": "Crypto inventory",
-          "definition": "A list of where and how your systems use cryptography: algorithms, keys, libraries and vendors."
+          "definition": "A list of where your systems use cryptography: what each use protects, which algorithm, and who controls it."
         },
         {
           "term": "Crypto agility",
-          "definition": "Designing systems so algorithms can be swapped without rewriting them."
+          "definition": "Building systems so algorithms can be swapped through configuration, without rewriting code."
         },
         {
           "term": "Migration timeline",
-          "definition": "Plans like NIST's draft transition plan, which phases out today's public-key algorithms by 2035."
+          "definition": "Plans like NIST's, which deprecates today's public-key algorithms after 2030 and disallows them after 2035."
         },
         {
           "term": "Vendor dependency",
@@ -2502,32 +2775,32 @@
         {
           "act": "Cold open",
           "title": "Locks everywhere",
-          "line": "Cryptography hides in HTTPS, login tokens, SSH keys, encrypted backups, webhooks and vendor SDKs.",
-          "visual": "A map of the app with lock icons scattered across it."
+          "line": "Your store uses cryptography in HTTPS, password hashes, Stripe webhooks, session tokens, backups, deploy keys and the warehouse connection.",
+          "visual": "A map of the store with lock icons scattered across it."
         },
         {
           "act": "The setup",
           "title": "Make a list",
-          "line": "For each use, note what it protects, which algorithm, who controls it and how long the data must stay secret.",
+          "line": "For each lock, note what it protects, which algorithm, who controls it and how long the data must stay secret.",
           "visual": "A table builds row by row."
         },
         {
           "act": "The catch",
-          "title": "Sort by urgency",
-          "line": "Long-lived secrets crossing public networks come first; short-lived internal tokens can wait.",
-          "visual": "A grid of shelf life against exposure, with the top-right corner highlighted."
+          "title": "Sort by what quantum breaks",
+          "line": "Hashes and symmetric encryption hold. Key exchange is the urgent one. Signatures come next.",
+          "visual": "Rows sort into three bands: fine, now, next."
         },
         {
           "act": "What goes wrong",
-          "title": "Hard-coded choices",
-          "line": "Algorithms fixed in code are slow to change; ones set in configuration are quick.",
-          "visual": "A hard-coded algorithm next to a configurable setting."
+          "title": "Ask your vendors",
+          "line": "Much of your cryptography lives with your host, payment provider and SDKs. When we checked in December 2026, Stripe's checkout page used post-quantum key exchange but its API didn't yet.",
+          "visual": "Vendor cards, each with a status light."
         },
         {
           "act": "The fix",
-          "title": "Ask your vendors",
-          "line": "Much of your cryptography lives with your host, CDN, auth provider and SDKs, so ask about their post-quantum plans.",
-          "visual": "Vendor cards, each with a status light."
+          "title": "Hard-coded choices",
+          "line": "Algorithms fixed in code are slow to change; ones set in configuration or chosen by a library are quick.",
+          "visual": "A hard-coded algorithm next to a configurable setting."
         },
         {
           "act": "Do it",
@@ -2536,7 +2809,7 @@
           "visual": "Checklist."
         }
       ],
-      "takeaway": "Crypto agility starts with knowing where every lock is."
+      "takeaway": "Quantum readiness starts with knowing where every lock is and who holds the key to change it."
     }
   ]
 }
