@@ -205,7 +205,7 @@
       "stage": 1,
       "prereqs": [],
       "promise": "Why is a cloud key that never expires so dangerous, and what replaces it?",
-      "hook": "This happens to real builders. Let's rewind and see how.",
+      "hook": "A credential that never expires keeps working for whoever copies it. One that expires within the hour doesn't.",
       "terms": [
         {
           "term": "Vercel",
@@ -290,10 +290,10 @@
       ],
       "scenes": [
         {
-          "act": "Cold open",
-          "title": "A bill you didn't expect",
-          "line": "This happens to real builders. Let's rewind and see how.",
-          "visual": "Hook: a surprise AWS billing alert for $46k in a day."
+          "act": "The idea",
+          "title": "Short-lived credentials",
+          "line": "A credential proves to a service that a request is really from you. Most never expire, so a leaked copy keeps working until you notice. A short-lived one expires on its own, usually within the hour. Researchers estimate a stolen cloud key used for AI can cost over $46,000 a day.",
+          "visual": "Concept: long-lived vs short-lived credentials; then the example, an AWS billing alert for about $46k in a day (Sysdig's LLMjacking estimate)."
         },
         {
           "act": "Act 1 · The problem",
@@ -578,7 +578,7 @@
       "stage": 1,
       "prereqs": [],
       "promise": "Why can text your app reads take control of your AI?",
-      "hook": "Your support agent just issued a $500 refund. Nobody on your team asked it to.",
+      "hook": "Prompt injection is text that gives your AI instructions you never wrote. One email can end in a $500 refund nobody approved.",
       "terms": [
         {
           "term": "AI agent",
@@ -615,10 +615,10 @@
       ],
       "scenes": [
         {
-          "act": "Cold open",
-          "title": "A refund nobody approved",
-          "line": "Your support agent just issued a $500 refund. Nobody on your team asked it to.",
-          "visual": "Hook: a notification that the support agent issued a $500 refund no human approved."
+          "act": "The idea",
+          "title": "Prompt injection",
+          "line": "Prompt injection is text that gives your AI instructions you never wrote. Anything the model reads can carry them, even a customer's email. For your store, that can end with your support agent issuing a $500 refund nobody on your team asked for.",
+          "visual": "Concept: prompt injection (OWASP LLM01) is text that gives a model someone else's instructions; then the example, a notification that the support agent issued a $500 refund no human approved."
         },
         {
           "act": "Act 1 · The setup",
@@ -676,7 +676,7 @@
       "stage": 1,
       "prereqs": [],
       "promise": "How can strangers run up your AI bill without stealing anything?",
-      "hook": "Nothing was hacked and no key leaked. Your store's AI bill still went from $40 a week to $8,420.",
+      "hook": "Denial of wallet means hurting you through your bill instead of breaking in. For your store, that can mean an AI bill of $40 a week becoming $8,420.",
       "terms": [
         {
           "term": "MCP server",
@@ -717,10 +717,10 @@
       ],
       "scenes": [
         {
-          "act": "Cold open",
-          "title": "A bill, not a breach",
-          "line": "Nothing was hacked and no key leaked. Your store's AI bill still went from $40 a week to $8,420.",
-          "visual": "Hook: the store's AI provider invoice jumps from about $40 a week to $8,420 with no breach or stolen key."
+          "act": "The idea",
+          "title": "Denial of wallet",
+          "line": "Denial of wallet means hurting you through your bill instead of breaking in. AI is billed per use, so anyone who can make your agent work can make you pay. For your store, that can mean an AI bill of $40 a week becoming $8,420.",
+          "visual": "Concept: denial of wallet (OWASP LLM10 Unbounded Consumption) is running up a usage-based bill on purpose; then the example, the store's AI bill jumping from about $40 a week to $8,420 with no breach or stolen key."
         },
         {
           "act": "Act 1 · The setup",
@@ -743,8 +743,8 @@
         {
           "act": "Act 2 · What goes wrong",
           "title": "Loops that never stop",
-          "line": "Real customers can trigger it too. A confusing question sends the agent round and round, calling the model again and again until something stops it.",
-          "visual": "Runaway agent loop: one customer question makes the agent call the model dozens of times; nothing caps the steps."
+          "line": "Real customers can run up the bill too, with no attacker at all. A confusing question sends the agent round and round, calling the model again and again until something stops it.",
+          "visual": "Runaway agent loop: one customer question makes the agent call the model dozens of times; nothing caps the steps. Not denial of wallet (no intent), but the same cost problem and the same fixes."
         },
         {
           "act": "Act 3 · The fix",
@@ -755,8 +755,8 @@
         {
           "act": "Do it",
           "title": "This site does it too",
-          "line": "The guide you're chatting with runs behind the same layers for its one door: a bot check, a per-visitor rate limit, capped answer length and a monthly budget.",
-          "visual": "Worked example: lumo.guide's own chat uses Vercel BotID, a firewall rate limit of 10 requests per minute per IP, replies capped at 600 tokens, and a $10/month AI Gateway budget."
+          "line": "The guide you're chatting with runs behind the same layers for its one door: a bot check, a limit of 10 chat requests a minute per visitor, capped answer length, a $25 monthly budget and a $1 daily cap.",
+          "visual": "Worked example: lumo.guide's own chat uses Vercel BotID in front, a rate limit of 10 chat requests per minute per IP, replies capped at 600 tokens, an AI Gateway budget of $25 a month, and a $1-a-day cap."
         }
       ],
       "takeaway": "Every door to your agent is a meter running on your card, and each door needs its own lock."
@@ -1571,7 +1571,7 @@
         "the-master-key-problem"
       ],
       "promise": "What can your coding agent reach, and how do you keep production out of it?",
-      "hook": "Your store's orders table is empty. The command that emptied it ran from your own laptop, while you were working with your coding agent.",
+      "hook": "Least privilege means each tool gets only the access its job needs. Your coding agent gets everything your terminal can reach, production included.",
       "terms": [
         {
           "term": "AI agent",
@@ -1604,10 +1604,10 @@
       ],
       "scenes": [
         {
-          "act": "Cold open",
-          "title": "The orders are gone",
-          "line": "Your store's orders table is empty. The command that emptied it ran from your own laptop, while you were working with your coding agent.",
-          "visual": "Hook: the production orders table dropped from 18,204 rows to 0; the delete ran from the builder's laptop during a coding-agent session."
+          "act": "The idea",
+          "title": "Least privilege",
+          "line": "Least privilege means giving each tool only the access its job needs. Your coding agent runs with everything your terminal can reach, production included. Without least privilege, one cleanup request can leave your store's orders table empty.",
+          "visual": "Concept: least privilege, each agent gets only the access its job needs; then the example, the production orders table dropping from 18,204 rows to 0 during a coding-agent session."
         },
         {
           "act": "Act 1 · The setup",
@@ -1960,7 +1960,7 @@
         "least-privilege-for-coding-agents"
       ],
       "promise": "How do you give an AI agent an identity of its own, so you can see and control what it does?",
-      "hook": "Forty discount codes for 100% off appeared overnight. Stripe says your live key made them. Four things in your store have that key.",
+      "hook": "Agent identity means each agent has a credential of its own. When four share one Stripe key, you can't tell which one made 40 coupons for 100% off.",
       "terms": [
         {
           "term": "Shared credential",
@@ -1997,10 +1997,10 @@
       ],
       "scenes": [
         {
-          "act": "Cold open",
-          "title": "Who made these coupons?",
-          "line": "Forty discount codes for 100% off appeared overnight. Stripe says your live key made them. Four things in your store have that key.",
-          "visual": "Hook: Stripe shows 40 coupons for 100% off created overnight with the store's live secret key sk_live_…4f2a, which four programs share."
+          "act": "The idea",
+          "title": "Agent identity",
+          "line": "Agent identity means each agent proves who it is with a credential of its own, so you can see what it did and stop it alone. Share one key, and you can't. Forty 100%-off discount codes appear overnight, Stripe says your live key made them, and four things in your store have that key.",
+          "visual": "Concept: each agent has its own credential (OWASP NHI9 is the shared-identity risk); then the example, Stripe showing 40 coupons for 100% off created overnight with the live key sk_live_…4f2a, which four programs share."
         },
         {
           "act": "Act 1 · The setup",

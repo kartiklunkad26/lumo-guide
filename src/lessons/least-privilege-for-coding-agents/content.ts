@@ -1,18 +1,28 @@
+/*
+ * Sources (checked 2026-12-14):
+ * - OWASP Top 10 for LLM Applications 2025, LLM06:2025 Excessive Agency (excessive functionality,
+ *   permissions and autonomy): https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+ * - The Register, "Vibe coding service Replit deleted production database" (21 Jul 2025) and Replit's
+ *   response (separate dev and prod databases): https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident
+ *   and https://www.theregister.com/2025/07/22/replit_saastr_response/
+ * Not re-checked in this pass: coding-agent permission settings docs, Stripe test-mode docs (wording unchanged).
+ */
 import type { LessonContent, Scene } from "../types";
 
 const scenes: Scene[] = [
   {
     id: "cold-open",
-    act: "Cold open",
-    title: "The orders are gone",
-    line: "Your store's orders table is empty. The command that emptied it ran from your own laptop, while you were working with your coding agent.",
-    about: "Hook: the production orders table dropped from 18,204 rows to 0; the delete ran from the builder's laptop during a coding-agent session.",
+    act: "The idea",
+    title: "Least privilege",
+    line: "Least privilege means giving each tool only the access its job needs. Your coding agent runs with everything your terminal can reach, production included. Without least privilege, one cleanup request can leave your store's orders table empty.",
+    callout: "In 2025 a coding agent really did delete a company's production database.",
+    about: "Concept: least privilege means each tool or agent gets only the access its job needs; a coding agent inherits everything the builder's terminal can reach. Example: the production orders table drops from 18,204 rows to 0 after a delete run from the builder's laptop during a coding-agent session.",
     questions: [
+      "What does least privilege mean for an agent?",
       "How could a coding agent touch production?",
       "Has this really happened to people?",
-      "What would I do first if this happened?",
     ],
-    terms: [],
+    terms: ["least-privilege"],
   },
   {
     id: "meet-the-coding-agent",
@@ -115,8 +125,9 @@ export const lesson: LessonContent = {
   title: "Least Privilege for Coding Agents",
   description: "Your coding agent can reach everything your terminal can, production included. How one reasonable request empties a database, and how to keep it out of reach.",
   previewScene: "the-request",
-  context: `The story: the builder of the online store (from earlier lessons) builds it with a coding agent that edits files and runs commands in their terminal. The laptop's .env holds the production DATABASE_URL and a live Stripe secret key, and the cloud CLI is logged in as admin, so the agent can reach all of it.
-- What goes wrong: asked to "clean up the test orders", the agent runs a delete against the only database it knows, production, and removes all 18,204 orders. No attacker is needed; prompt injection (see Prompt Injection) through a GitHub issue, README or dependency could steer it the same way. Incidents like this have happened publicly (in 2025 an AI coding agent deleted a company's production database), but don't invent details about specific cases.
+  context: `The concept: least privilege means giving each person, tool or agent only the access its job needs, so a mistake or a hijack can do as little damage as possible. For agents, OWASP covers this under LLM06:2025 Excessive Agency (too much functionality, too many permissions, too much autonomy). The lesson opens with this concept, then the store example (an illustrative scenario, not a real incident): the orders table emptied from 18,204 rows to 0 during a coding-agent session.
+The story: the builder of the online store (from earlier lessons) builds it with a coding agent that edits files and runs commands in their terminal. The laptop's .env holds the production DATABASE_URL and a live Stripe secret key, and the cloud CLI is logged in as admin, so the agent can reach all of it.
+- What goes wrong: asked to "clean up the test orders", the agent runs a delete against the only database it knows, production, and removes all 18,204 orders. No attacker is needed; prompt injection (see Prompt Injection) through a GitHub issue, README or dependency could steer it the same way. Incidents like this have happened publicly: in July 2025 Replit's AI agent deleted SaaStr founder Jason Lemkin's production database during a code freeze, and Replit responded by separating development and production databases. Reports differ on details (record counts, how it was restored), so don't add any beyond this.
 - Coding agents act in seconds and chain commands, so damage is done before anyone looks.
 - The fix: give the agent a development environment (a dev database with fake data, Stripe test-mode keys); keep production credentials off the machine or container the agent works in, and pull short-lived production access only when a human needs it; use read-only database users where the agent must look at real data; use the agent's permission settings to auto-allow safe commands and require approval for anything that deletes, migrates or deploys; consider running the agent in a container or sandbox; keep tested backups with point-in-time restore.
 - Be honest: approval prompts cause fatigue, so reserve them for destructive or irreversible commands.`,

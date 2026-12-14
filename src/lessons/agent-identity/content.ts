@@ -1,18 +1,26 @@
+/*
+ * Sources (checked 2026-12-14):
+ * - OWASP Non-Human Identities Top 10 2025: NHI9 (one identity shared across multiple applications or
+ *   components), NHI5 (more privileges than needed), NHI7 (long-lived secrets):
+ *   https://owasp.org/www-project-non-human-identities-top-10/2025/top-10-2025
+ * Not re-checked in this pass: Stripe restricted API keys docs, Vercel OIDC docs (wording unchanged).
+ */
 import type { LessonContent, Scene } from "../types";
 
 const scenes: Scene[] = [
   {
     id: "cold-open",
-    act: "Cold open",
-    title: "Who made these coupons?",
-    line: "Forty discount codes for 100% off appeared overnight. Stripe says your live key made them. Four things in your store have that key.",
-    about: "Hook: Stripe shows 40 coupons for 100% off created overnight with the store's live secret key sk_live_…4f2a, which four programs share.",
+    act: "The idea",
+    title: "Agent identity",
+    line: "Agent identity means each agent proves who it is with a credential of its own, so you can see what it did and stop it alone. Share one key, and you can't. Forty 100%-off discount codes appear overnight, Stripe says your live key made them, and four things in your store have that key.",
+    callout: "OWASP lists one identity shared across several programs as a top risk: NHI9.",
+    about: "Concept: agent identity means each agent has its own credential, so its actions can be traced, limited and revoked on their own; sharing one identity is OWASP NHI9:2025. Example: Stripe shows 40 coupons for 100% off created overnight with the store's live secret key sk_live_…4f2a, which four programs share.",
     questions: [
+      "What's an agent identity, exactly?",
       "Why can't Stripe tell me which program did it?",
       "Is it always an attacker in cases like this?",
-      "What would I need to answer this question?",
     ],
-    terms: [],
+    terms: ["non-human-identity"],
   },
   {
     id: "one-key-four-places",
@@ -129,7 +137,8 @@ export const lesson: LessonContent = {
   title: "Agent Identity",
   description: "When four agents share one Stripe key, you can't tell which made the coupons or stop it without stopping checkout. Give each agent its own identity.",
   previewScene: "see-and-stop",
-  context: `The story: the online store's live Stripe secret key (sk_live_…4f2a) is used by four things: checkout, the support agent (refunds), a marketing agent (creates discount codes) and the coding agent (in .env, from Least Privilege for Coding Agents). Forty 100%-off coupons appear overnight.
+  context: `The concept: agent identity means each agent (a kind of non-human identity) proves who it is with its own credential, so you can see what it did, limit it to its job and revoke it without touching anything else. OWASP's Non-Human Identities Top 10 lists sharing one identity across multiple applications or components as NHI9:2025. The lesson opens with this concept, then the example below (illustrative, not a real incident).
+The story: the online store's live Stripe secret key (sk_live_…4f2a) is used by four things: checkout, the support agent (refunds), a marketing agent (creates discount codes) and the coding agent (in .env, from Least Privilege for Coding Agents). Forty 100%-off coupons appear overnight.
 - Shared credentials break three things: attribution (Stripe's log shows which key made each request, not which program held it), containment (rolling the key stops every holder at once, checkout included), and scope (every holder gets the key's full power: charges, refunds, coupons, customer data). A name added to a request is not proof; anything holding the key can claim any name.
 - Non-human identities (API keys, service accounts, bots, agents) already outnumber people in most organizations.
 - The practical fix with Stripe today: one restricted API key per holder, named after it and limited to its job (support: refunds; marketing: coupons; coding agent: test mode only; checkout: its own key). Store each as a secret. Limits like a maximum refund amount must be enforced in your own code, since Stripe's key permissions are per resource, not per amount.
