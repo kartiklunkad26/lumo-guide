@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local TypeSafe usage counter
 /.typesafe/
+# smoke test output
+/evals/smoke/results/
+/playwright-report/

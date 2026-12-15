@@ -1,0 +1,51 @@
+# Smoke test spec: play every shipped lesson (M1)
+
+Owner: `evals` (what it checks). Status: built (`evals/smoke/lessons.spec.ts`, `chat.spec.ts`); run with `npm run smoke` from `app/`. `@playwright/test` pinned, Chromium via `npx playwright install chromium`.
+Run it by hand, locally, before every production deploy. CI is out of M1 scope, so don't wire it into CI.
+
+## Scope
+
+- Lessons (in journey order): `short-lived-credentials`, `prompt-injection`, `denial-of-wallet`, `least-privilege-for-coding-agents`, `agent-identity`.
+- Viewports: desktop 1440×900; mobile 390×844 with touch (Playwright `devices["iPhone 13"]` or similar).
+- 5 lessons × 2 viewports = **10 playthroughs**. Report as `N/10`. Ship needs 10/10 plus every site check.
+- Scope: only the 5 shipping lessons. Nothing here checks lessons that aren't shipping (Hashing, unbuilt journey topics).
+- Target: a production build, as close to the deploy as possible: `npm run build && npm start` (in `app/`).
+- Start every playthrough with empty `localStorage`.
+- Free: the smoke test must not spend AI Gateway credit. Mock `/api/chat` (see check 9); fail if a real request reaches it.
+- Wait on page state (scene title text, `aria-current`), never fixed sleeps. Fail a scene that takes more than 10 s to settle.
+- The diagram and Back/Next are rendered twice (inline on mobile, right pane on desktop); use visible-only locators.
+
+## Per playthrough (lesson × viewport)
+
+Scene titles, order and suggested questions come from the lesson's `content.ts`; don't hard-code copies.
+
+1. **Loads.** `GET /lessons/<id>` returns 200. `h1` is the lesson title. The document title is `<title> · lumo.guide`.
+2. **Opens with the concept.** The first scene shown is the first scene in `content.ts`, its act is "The idea", and its `h2` is the concept term (for example "Prompt injection"), not an incident.
+3. **Every scene plays.** For each scene in order:
+   - `h2` equals the scene's title, and the scene dot labelled `Go to scene: <title>` has `aria-current="step"`.
+   - The diagram is visible with a non-zero size.
+   - No uncaught page errors and no `console.error`.
+   - Mobile: no horizontal scroll (`document.documentElement.scrollWidth <= window.innerWidth`); Next is reachable by scrolling and tappable.
+   - Click (desktop) or tap (mobile) **Next →**.
+4. **Finishes.** On the last scene: "Lesson complete · saved in this browser" is visible. Lessons 1–4 show "Next lesson →" linking to the next journey lesson, and that page returns 200. Lesson 5's end-of-lesson link (if any) works.
+5. **Progress saved.** `localStorage["lumo.progress.v1"]` marks this lesson done.
+6. **Back works.** Back from the last scene shows the previous scene. Desktop only: ArrowLeft and ArrowRight move one scene.
+7. **Resume.** Reload partway through (after clearing the done flag): the page offers "You stopped at “<scene title>”", and accepting it opens that scene.
+8. **Deep link.** `/lessons/<id>?scene=<scene id>` for a middle scene opens that scene.
+9. **Chat is there and never moves the scene.** (Sending runs against `next dev`, in `chat.spec.ts`: BotID only skips its browser challenge in development, and its script can't load on a production build served outside Vercel.) Each scene shows "Ask about this scene", its suggested questions as buttons, and the input labelled "Ask the guide a question". Then, on one middle scene, mock `POST /api/chat` to return a fixed short text stream, click a suggested question, and check that the mocked reply appears and the `h2` and `aria-current` scene haven't changed.
+
+## Site checks (once, desktop, production build)
+
+10. **Old URLs redirect.** Each old slug returns a 308 to its new slug: `the-key-that-never-expires` → `short-lived-credentials`, `instructions-hiding-in-the-data` → `prompt-injection`, `the-agent-with-your-keys` → `least-privilege-for-coding-agents`, `who-is-this-agent` → `agent-identity`.
+11. **Home page.** The journey lists the 5 lessons in order, each link returns 200.
+12. **Budget numbers match.** No scene in `denial-of-wallet` (visible text and diagram) shows `$10` a month. The "This site does it too" scene shows $25 a month and $1 a day. (`engineer` fixed the diagram on 2026-12-15; expected to pass.)
+
+## Not covered here
+
+- Answer quality of the chat: that's the chat golden set (`npm run eval:chat`).
+- Visual design and lesson content quality: the lesson quality rubric (not built yet).
+- Real phones and browsers other than Chromium: check by hand on one iPhone before launch.
+
+## To build it
+
+Needs `@playwright/test` as a dev dependency (dependency change, so `platform` reviews), a `playwright.config.ts` with the two viewports and a `webServer` running the production build, and a `test:smoke` script. If that can't be approved in time, run checks 1–12 by hand on the preview URL and record the result in `QUALITY.md`.
