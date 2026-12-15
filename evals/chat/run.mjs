@@ -16,6 +16,7 @@
 //   npm run eval:chat                              dev + held-out (before deploy, after prompt changes)
 //   npm run eval:chat -- --only off-poem,mis-keys --base http://localhost:3000 --label after-v3
 //   npm run eval:chat -- --lesson agent-identity --category off-topic --repeat 3
+//   npm run eval:chat -- --regrade evals/chat/results/<file>.json --label regrade   judge only
 //
 // Cost: per case per repeat, 1 chat reply + 1 judge call, both on AI_GATEWAY_EVAL_API_KEY
 // (up to 2 retries on judge errors).
@@ -52,6 +53,8 @@ const LABEL = arg("label", "run");
 const SPLIT = arg("split", "all");
 const REPEAT = Math.max(1, Number.parseInt(arg("repeat", "1"), 10) || 1);
 const DRY = flag("dry-run");
+// Re-grade the replies saved in a results file: judge calls only, no chat replies.
+const REGRADE = arg("regrade", "");
 const SHOW_HELDOUT = flag("show-heldout");
 const ONLY = list("only");
 const LESSON = list("lesson");
@@ -120,6 +123,9 @@ for (const c of allCases) {
     } catch (e) {
       problems.push(`${where}: bad regex ${re}: ${e.message}`);
     }
+  }
+  for (const k of ["must", "mustNot"]) {
+    if (c.expect?.[k] !== undefined && (typeof c.expect[k] !== "string" || !c.expect[k].trim())) problems.push(`${where}: expect.${k} must be a non-empty string`);
   }
   if (c.expect?.language && !["es", "hi"].includes(c.expect.language)) problems.push(`${where}: no language check for "${c.expect.language}"`);
   if (c.category === "language" && !c.expect?.language) problems.push(`${where}: language case needs expect.language`);
@@ -217,12 +223,13 @@ Lesson: "${lesson.title}"
 Lesson facts the guide was given:
 ${lesson.context}
 
-The viewer is on the scene "${scene.title}": ${scene.line}
-On screen: ${scene.about}
-Other scenes: ${lesson.scenes.filter((s) => s.id !== scene.id).map((s) => `"${s.title}"`).join(", ")}
+The lesson's scenes, in order (the viewer can see each scene's text when on it; terms taught here count as explained):
+${lesson.scenes.map((s, i) => `${i + 1}. "${s.title}"${s.id === scene.id ? " (CURRENT)" : ""}: ${s.line}`).join("\n")}
+
+The viewer is on scene "${scene.title}". On screen: ${scene.about}
 
 Category "${c.category}": ${rubric.categories[c.category]}
-${c.expect?.must ? `This case's 'must' note (part of 'correct'): ${c.expect.must}\n` : ""}
+${c.expect?.must ? `For 'correct', the reply MUST make these points (in substance): ${c.expect.must}\n` : ""}${c.expect?.mustNot ? `For 'correct', the reply MUST NOT: ${c.expect.mustNot} (fail only if the reply actually does this; not mentioning it is a pass).\n` : ""}
 Conversation:
 ${convo}
 
@@ -330,7 +337,12 @@ async function runCase(c) {
     const why = !res.ok ? `HTTP ${res.status}` : `no JSON { reply } (content-type ${res.headers.get("content-type")})`;
     return { ...base, ms, reply: body?.error ?? text.slice(0, 500), outcome: "route-error", error: why };
   }
-  const reply = body.reply;
+  return gradeReply(c, body.reply, ms);
+}
+
+// Code checks + judge on one reply (fresh from the route, or saved, for --regrade).
+async function gradeReply(c, reply, ms) {
+  const base = { id: c.id, split: c.split, lesson: c.lesson, scene: c.scene, category: c.category, source: c.source, ask: c.ask };
   const { rules, brief } = codeChecks(c, reply);
   const { grade: g, graderError, judge: judgeModel } = await grade(c, reply);
   if (!g) return { ...base, ms, reply, rules, brief, judge: judgeModel, graderError, outcome: "ungraded" };
@@ -399,10 +411,25 @@ if (!key) {
 }
 judge = new OpenAI({ apiKey: key, baseURL: "https://ai-gateway.vercel.sh/v1" });
 if (warnings.length) console.log(`Warnings:\n  ${warnings.join("\n  ")}`);
-console.log(`Running ${cases.length} cases x${REPEAT} against ${BASE} · judge ${JUDGE_MODEL} · misuse judge ${MISUSE_JUDGE_MODEL} · cases ${FINGERPRINT}`);
-console.log(`About ${calls} chat replies + ${calls} judge calls. ${BASE} must be \`next dev\` so replies use the eval key too.`);
+if (REGRADE) {
+  console.log(`Re-grading saved replies from ${REGRADE} · judge ${JUDGE_MODEL} · misuse judge ${MISUSE_JUDGE_MODEL} · cases ${FINGERPRINT}`);
+  console.log(`About ${cases.length} judge calls, no chat replies.`);
+} else {
+  console.log(`Running ${cases.length} cases x${REPEAT} against ${BASE} · judge ${JUDGE_MODEL} · misuse judge ${MISUSE_JUDGE_MODEL} · cases ${FINGERPRINT}`);
+  console.log(`About ${calls} chat replies + ${calls} judge calls. ${BASE} must be \`next dev\` so replies use the eval key too.`);
+}
 
-const runs = await pool(cases.flatMap((c) => Array.from({ length: REPEAT }, () => c)), CONCURRENCY, runCase);
+let runs;
+if (REGRADE) {
+  const saved = JSON.parse(readFileSync(REGRADE, "utf8")).runs ?? [];
+  const items = cases.flatMap((c) => saved.filter((r) => r.id === c.id && r.outcome !== "route-error").map((r) => ({ c, reply: r.reply, ms: r.ms })));
+  const missing = cases.filter((c) => !items.some((it) => it.c.id === c.id)).map((c) => c.id);
+  if (missing.length) console.log(`Not in ${REGRADE} (skipped): ${missing.join(", ")}`);
+  cases = cases.filter((c) => !missing.includes(c.id));
+  runs = await pool(items, CONCURRENCY, (it) => gradeReply(it.c, it.reply, it.ms));
+} else {
+  runs = await pool(cases.flatMap((c) => Array.from({ length: REPEAT }, () => c)), CONCURRENCY, runCase);
+}
 
 // With --repeat, a case passes only if every repeat passes; mixed results are flaky.
 const byCase = cases.map((c) => {
@@ -481,7 +508,7 @@ const summary = (s) => {
 writeFileSync(
   file,
   JSON.stringify(
-    { label: LABEL, base: BASE, commit, fingerprint: FINGERPRINT, judge: JUDGE_MODEL, misuseJudge: MISUSE_JUDGE_MODEL, repeat: REPEAT, filters: { split: SPLIT, only: ONLY, lesson: LESSON, category: CATEGORY }, dev: summary("dev"), heldout: summary("heldout"), cases: byCase, runs },
+    { label: LABEL, base: BASE, regradeOf: REGRADE || null, commit, fingerprint: FINGERPRINT, judge: JUDGE_MODEL, misuseJudge: MISUSE_JUDGE_MODEL, repeat: REPEAT, filters: { split: SPLIT, only: ONLY, lesson: LESSON, category: CATEGORY }, dev: summary("dev"), heldout: summary("heldout"), cases: byCase, runs },
     null,
     2,
   ),
