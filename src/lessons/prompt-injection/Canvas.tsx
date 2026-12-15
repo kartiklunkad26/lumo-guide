@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   AgentIcon,
-  AlertOverlay,
+  ConceptOverlay,
   C,
   Flow,
   Label,
@@ -44,12 +44,17 @@ export function Canvas({ scene: s }: { scene: string }) {
   const refunds = attack || s === "filters-fail" ? 500 : 0;
   const overlay =
     s === "cold-open" ? (
-      <AlertOverlay
-        key="alert"
-        meta="Refund issued · just now"
-        title="$500.00 refunded to order #4471"
-        body="Approved by: Support agent"
-        foot="Approved by a person: no"
+      <ConceptOverlay
+        key="concept"
+        term="Prompt injection"
+        definition="Prompt injection is text that gives your AI instructions you never wrote."
+        tag="OWASP LLM01:2025 · Prompt Injection"
+        example={{
+          meta: "Refund issued · just now",
+          title: "$500.00 refunded to order #4471",
+          body: "Approved by: Support agent",
+          foot: "Approved by a person: no",
+        }}
       />
     ) : s === "how-to" ? (
       <StepsOverlay

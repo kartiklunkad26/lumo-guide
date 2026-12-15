@@ -2,7 +2,7 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Badge, C, Countdown, KeyIcon, fade, overlayMotion } from "@/components/canvas/kit";
+import { Badge, C, ConceptOverlay, Countdown, KeyIcon, fade, overlayMotion } from "@/components/canvas/kit";
 
 // Geometry (viewBox 1000 x 560)
 const APP = { x: 60, y: 140, w: 240, h: 150 };
@@ -32,7 +32,7 @@ export function Canvas({ scene }: { scene: string }) {
   const showAttacker = ["the-leak", "llmjacking", "replay-the-leak"].includes(s);
 
   const bill =
-    s === "cold-open" ? 46213 : s === "llmjacking" ? 46000 : 3;
+    s === "cold-open" ? 46080 : s === "llmjacking" ? 46000 : 3;
 
   return (
     <div className="relative w-full aspect-[1000/560] rounded-2xl bg-slate-950 ring-1 ring-slate-800 overflow-hidden">
@@ -237,7 +237,26 @@ export function Canvas({ scene }: { scene: string }) {
 
       {/* HTML overlays */}
       <AnimatePresence mode="wait">
-        {s === "cold-open" && <PhoneAlert key="phone" />}
+        {s === "cold-open" && (
+          <ConceptOverlay
+            key="concept"
+            term="Short-lived credentials"
+            definition="Short-lived credentials expire on their own, usually within an hour, so a stolen copy soon stops working."
+            tag="OWASP NHI7:2025 · Long-Lived Secrets"
+            exampleLabel="Example · Sysdig estimate"
+            example={{
+              meta: "Billing alert · now",
+              title: "Your AWS charges spiked",
+              body: (
+                <>
+                  Estimated charges: <span className="font-mono font-bold text-red-400">$46,080</span> in the last 24
+                  hours.
+                </>
+              ),
+              foot: "Usual: about $3/day",
+            }}
+          />
+        )}
         {s === "side-by-side" && <Comparison key="table" />}
         {s === "how-to" && <HowTo key="howto" />}
       </AnimatePresence>
@@ -462,29 +481,6 @@ function OidcFlow({ replay }: { replay: boolean }) {
 }
 
 /* ---------- overlays ---------- */
-
-function PhoneAlert() {
-  return (
-    <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center">
-      <motion.div
-        initial={{ scale: 0.9 }}
-        animate={{ scale: [0.9, 1.03, 1] }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-        className="w-[min(420px,80%)] rounded-3xl bg-slate-900/95 p-5 ring-1 ring-red-400/50 shadow-2xl"
-      >
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <span className="inline-block h-2 w-2 rounded-full bg-red-400" />
-          Billing alert · now
-        </div>
-        <p className="mt-2 text-lg font-semibold text-slate-100">Your AWS charges spiked</p>
-        <p className="mt-1 text-slate-300">
-          Estimated charges: <span className="font-mono font-bold text-red-400">$46,213</span> in the last 24 hours.
-        </p>
-        <p className="mt-1 text-sm text-slate-500">Usual: about $3/day</p>
-      </motion.div>
-    </motion.div>
-  );
-}
 
 function Comparison() {
   const rows = [

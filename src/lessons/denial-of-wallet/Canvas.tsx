@@ -4,7 +4,7 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
   AgentIcon,
-  AlertOverlay,
+  ConceptOverlay,
   C,
   Flow,
   Label,
@@ -58,12 +58,17 @@ export function Canvas({ scene: s }: { scene: string }) {
 
   const overlay =
     s === "cold-open" ? (
-      <AlertOverlay
-        key="alert"
-        meta="AI provider · weekly usage"
-        title="This week: $8,420"
-        body="Usual: about $40 a week."
-        foot="No security alerts. No leaked keys."
+      <ConceptOverlay
+        key="concept"
+        term="Denial of wallet"
+        definition="Denial of wallet means hurting you through your bill instead of breaking in."
+        tag="OWASP LLM10:2025 · Unbounded Consumption"
+        example={{
+          meta: "AI provider · weekly usage",
+          title: "This week: $8,420",
+          body: "Usual: about $40 a week.",
+          foot: "No security alerts. No leaked keys.",
+        }}
       />
     ) : s === "behind-the-scenes" ? (
       <StepsOverlay
@@ -72,7 +77,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           ["A bot check on the chat", "Vercel BotID: scripts get “Access denied” before any model call."],
           ["A rate limit per visitor", "A firewall rule allows 10 chat requests per minute from each IP address."],
           ["Short answers, short questions", "Replies are capped at 600 tokens and messages at 2,000 characters."],
-          ["A monthly budget", "The AI gateway stops at $10 a month instead of letting the bill grow."],
+          ["A monthly budget and a daily cap", "The AI gateway stops at $25 a month or $1 a day instead of letting the bill grow."],
         ]}
       />
     ) : null;
@@ -141,7 +146,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         w={MODEL.w}
         h={MODEL.h}
         title="AI model"
-        sub={layers ? "budget: $10 a month" : "billed per token"}
+        sub={layers ? "budget: $25 a month" : "billed per token"}
         tone={flood ? C.danger : layers ? C.safe : undefined}
       />
 

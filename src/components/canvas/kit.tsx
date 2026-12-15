@@ -333,7 +333,9 @@ export function Countdown({ from, to, duration, delay }: { from: number; to: num
 
 /* ---------- HTML overlays (pass as Stage `overlay`, with a key) ---------- */
 
-export function AlertOverlay({ meta, title, body, foot }: { meta: string; title: string; body: ReactNode; foot?: string }) {
+type AlertProps = { meta: string; title: string; body: ReactNode; foot?: string };
+
+export function AlertOverlay({ meta, title, body, foot }: AlertProps) {
   return (
     <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center">
       <motion.div
@@ -349,6 +351,59 @@ export function AlertOverlay({ meta, title, body, foot }: { meta: string; title:
         <p className="mt-2 text-lg font-semibold text-slate-100">{title}</p>
         <p className="mt-1 text-slate-300">{body}</p>
         {foot && <p className="mt-1 text-sm text-slate-500">{foot}</p>}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/**
+ * Scene-1 opening: the concept first (term, one-sentence definition, OWASP tag), then
+ * the example alert slides in below it after a beat. Sized down on small screens so
+ * both fit inside the 1000 x 560 stage.
+ */
+export function ConceptOverlay({
+  term,
+  definition,
+  tag,
+  exampleLabel = "Example",
+  example,
+}: {
+  term: string;
+  definition: string;
+  tag: string;
+  exampleLabel?: string;
+  example: AlertProps;
+}) {
+  return (
+    <motion.div
+      {...overlayMotion}
+      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-2 sm:gap-4 sm:p-6"
+    >
+      <div className="w-full max-w-xl rounded-2xl bg-slate-900/95 px-3 py-1.5 shadow-2xl ring-1 ring-slate-700 sm:px-5 sm:py-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <p className="text-base font-semibold text-slate-100 sm:text-2xl">{term}</p>
+          <span className="rounded-full bg-amber-300/10 px-2 py-0.5 text-[10px] font-medium text-amber-200 ring-1 ring-amber-300/30 sm:text-xs">
+            {tag}
+          </span>
+        </div>
+        <p className="mt-1.5 hidden text-base leading-snug text-slate-300 sm:block">{definition}</p>
+      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.5, duration: 0.5 }}
+        className="w-full max-w-md rounded-2xl bg-slate-900/95 px-3 py-1.5 shadow-2xl ring-1 ring-red-400/50 sm:rounded-3xl sm:p-5"
+      >
+        <div className="flex items-center gap-2 text-[10px] text-slate-400 sm:text-xs">
+          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-semibold uppercase tracking-wider text-slate-300">
+            {exampleLabel}
+          </span>
+          <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-red-400" />
+          <span className="truncate">{example.meta}</span>
+        </div>
+        <p className="mt-1 text-sm font-semibold text-slate-100 sm:mt-2 sm:text-lg">{example.title}</p>
+        <p className="text-xs text-slate-300 sm:mt-1 sm:text-base">{example.body}</p>
+        {example.foot && <p className="mt-0.5 text-[11px] text-slate-500 sm:mt-1 sm:text-sm">{example.foot}</p>}
       </motion.div>
     </motion.div>
   );

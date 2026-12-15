@@ -4,7 +4,7 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
   AgentIcon,
-  AlertOverlay,
+  ConceptOverlay,
   C,
   Flow,
   Label,
@@ -50,12 +50,17 @@ export function Canvas({ scene: s }: { scene: string }) {
 
   const overlay =
     s === "cold-open" ? (
-      <AlertOverlay
-        key="alert"
-        meta="Production database · 23:41"
-        title="orders: 0 rows (was 18,204)"
-        body="Last command came from: your laptop"
-        foot="You were working with your coding agent."
+      <ConceptOverlay
+        key="concept"
+        term="Least privilege"
+        definition="Least privilege means giving each tool only the access its job needs."
+        tag="OWASP LLM06:2025 · Excessive Agency"
+        example={{
+          meta: "Production database · 23:41",
+          title: "orders: 0 rows (was 18,204)",
+          body: "Last command came from: your laptop",
+          foot: "You were working with your coding agent.",
+        }}
       />
     ) : s === "how-to" ? (
       <TableOverlay

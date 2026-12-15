@@ -12,7 +12,7 @@ const scenes: Scene[] = [
     id: "cold-open",
     act: "The idea",
     title: "Agent identity",
-    line: "Agent identity means each agent proves who it is with a credential of its own, so you can see what it did and stop it alone. Share one key, and you can't. Forty 100%-off discount codes appear overnight, Stripe says your live key made them, and four things in your store have that key.",
+    line: "Agent identity means each agent proves who it is with a credential of its own, so you can see what it did and stop just that agent. Share one key, and you can't. Forty 100%-off discount codes appear overnight, Stripe says your live key made them, and four things in your store have that key.",
     callout: "OWASP lists one identity shared across several programs as a top risk: NHI9.",
     about: "Concept: agent identity means each agent has its own credential, so its actions can be traced, limited and revoked on their own; sharing one identity is OWASP NHI9:2025. Example: Stripe shows 40 coupons for 100% off created overnight with the store's live secret key sk_live_…4f2a, which four programs share.",
     questions: [

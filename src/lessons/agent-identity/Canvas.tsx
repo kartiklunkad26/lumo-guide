@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   AgentIcon,
-  AlertOverlay,
+  ConceptOverlay,
   Badge,
   C,
   Countdown,
@@ -57,12 +57,17 @@ export function Canvas({ scene: s }: { scene: string }) {
 
   const overlay =
     s === "cold-open" ? (
-      <AlertOverlay
-        key="alert"
-        meta="Stripe · overnight"
-        title="40 coupons created: 100% off"
-        body="Created with secret key sk_live_…4f2a"
-        foot="That key is in four places."
+      <ConceptOverlay
+        key="concept"
+        term="Agent identity"
+        definition="Agent identity means each agent proves who it is with a credential of its own, so you can see what it did and stop just that agent."
+        tag="OWASP NHI9:2025 · NHI Reuse"
+        example={{
+          meta: "Stripe · overnight",
+          title: "40 coupons created: 100% off",
+          body: "Created with secret key sk_live_…4f2a",
+          foot: "That key is in four places.",
+        }}
       />
     ) : s === "how-to" ? (
       <StepsOverlay
