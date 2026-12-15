@@ -259,6 +259,8 @@ function Chat({
         body: JSON.stringify({ lessonId, messages: next, currentScene, stream: true }),
         signal: ctrl.signal,
       });
+      // 429 comes from the firewall's per-visitor rate limit (10 a minute), which doesn't send our JSON.
+      if (res.status === 429) throw new Error("That's a lot of questions in a row. Wait a minute, then try again.");
       if (!res.ok || !res.body) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error ?? "Request failed");
