@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"src/**/*.test.ts\"",
     "eval:chat": "node --env-file-if-exists=.env.local evals/chat/run.mjs",
     "eval:chat:check": "node --env-file-if-exists=.env.local evals/chat/run.mjs --dry-run",
     "smoke": "playwright test -c evals/smoke/playwright.config.ts"

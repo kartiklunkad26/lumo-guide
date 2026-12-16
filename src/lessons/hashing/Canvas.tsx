@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertOverlay,
+  Anchor,
   C,
   Flow,
   Label,
@@ -72,6 +73,8 @@ const ROWS: Row[] = [
   },
 ];
 const CRACK_ORDER = [0, 2, 1, 4]; // the order the guesses land
+// Most of the drawing sits in a translate(0 36) group. Its anchors are drawn outside it, with this added to y.
+const DY = 36;
 
 type Mode = "fast" | "salted" | "slow";
 const MODE: Record<string, Mode | null> = {
@@ -110,6 +113,7 @@ export function Canvas({ scene: s }: { scene: string }) {
   const overlay =
     s === "cold-open" ? (
       <AlertOverlay
+        anchor="concept-card"
         key="alert"
         meta="Forum post · 03:12"
         title="customers.csv: 12,400 rows"
@@ -125,8 +129,8 @@ export function Canvas({ scene: s }: { scene: string }) {
             "Clerk, Auth0, Supabase Auth and others use slow, salted hashing for you.",
           ],
           [
-            "Otherwise, use Argon2id or bcrypt",
-            "Through a well-known library with its defaults. It creates and stores the salt for you.",
+            "Otherwise, use Argon2id",
+            "Through a well-known library with its defaults; bcrypt only on older systems that can't.",
           ],
           [
             "Never plain text, fast hashes or encryption",
@@ -204,6 +208,17 @@ export function Canvas({ scene: s }: { scene: string }) {
           )}
         </AnimatePresence>
       </g>
+
+      {/* Callout anchors for the shifted group above, in stage coordinates (outside its transform). */}
+      {mode && <Anchor id="customer-table" x={TABLE.x} y={TABLE.y + DY} w={TABLE.w} h={TABLE.h} />}
+      {s === "check-without-storing" && <Anchor id="signin-match" x={650} y={345 + DY} w={240} h={20} />}
+      {s === "guessing" && <Anchor id="gpu-node" x={588} y={130 + DY} w={180} h={110} />}
+      {s === "reuse" && <Anchor id="reuse-sites" x={640} y={50 + DY} w={320} h={376} />}
+      {s === "salt" && (
+        <Anchor id="maya-ana-salted" x={TABLE.x + TABLE.w / 2 - 195} y={TABLE.y + TABLE.h + 25 + DY} w={390} h={20} />
+      )}
+      {s === "slow" && <Anchor id="slow-hash-bar" x={584} y={196 + DY} w={200} h={50} />}
+      {s === "quantum" && <Anchor id="quantum-node" x={590} y={50 + DY} w={370} h={96} />}
 
       {/* A hash, up close */}
       <AnimatePresence>
@@ -446,6 +461,7 @@ function HashMachine({ oneWay }: { oneWay: boolean }) {
         titleSize={20}
         tone={C.blue}
       />
+      <Anchor id="hash-function" x={HASH.x} y={HASH.y} w={HASH.w} h={HASH.h} />
 
       {/* outputs */}
       <Node x={OUT_A.x} y={OUT_A.y} w={OUT_A.w} h={OUT_A.h}>
@@ -552,6 +568,7 @@ function HashMachine({ oneWay }: { oneWay: boolean }) {
           >
             ✕ no way back from fingerprint to password
           </text>
+          <Anchor id="no-way-back" x={330} y={38} w={340} h={20} />
         </motion.g>
       ) : (
         <Label x={500} y={460} size={15} color={C.ink} delay={1.8}>
@@ -1020,7 +1037,7 @@ function QuantumOutlook() {
         </Label>
       ))}
       <Label x={Q.x} y={430} anchor="start" color={C.violet} delay={2.4}>
-        Those two come later in this track →
+        Those two are a separate topic.
       </Label>
       <Label
         x={TABLE.x + TABLE.w / 2}

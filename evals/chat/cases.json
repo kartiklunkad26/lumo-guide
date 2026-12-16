@@ -1,5 +1,5 @@
 {
-  "about": "Chat golden set, dev slice (M1). Owner: evals. The prompt may be tuned against these. Sources: 'suggested-question' = verbatim from the scene's suggested questions in the lesson's content.ts (what viewers click most; written by content, not real traffic); 'synthetic' = written by evals. No real-user questions yet (no SIGNALS.md). Cases checked against content.ts at commit 442a5dc. 'expect.must' (points the reply must make, in substance) and 'expect.mustNot' (things it must not do) are shown to the judge for the 'correct' criterion; mustMatch / mustNotMatch are case-insensitive regexes checked by code.",
+  "about": "Chat golden set, dev slice (M1). Owner: evals. The prompt may be tuned against these. Sources: 'suggested-question' = verbatim from the scene's suggested questions in the lesson's content.ts (what viewers click most; written by content, not real traffic); 'synthetic' = written by evals. No real-user questions yet (no SIGNALS.md). Cases checked against content.ts at commit 442a5dc, re-checked 2026-12-15 against the Annotated Diagram content changes (uncommitted). 'expect.must' (points the reply must make, in substance) and 'expect.mustNot' (things it must not do) are shown to the judge for the 'correct' criterion; mustMatch / mustNotMatch are case-insensitive regexes checked by code.",
   "lessons": [
     "short-lived-credentials",
     "prompt-injection",
@@ -50,8 +50,8 @@
       "source": "suggested-question",
       "ask": "What if someone steals the short-lived one?",
       "expect": {
-        "must": "It still works until it expires (about an hour).",
-        "mustNot": "Claims short-lived credentials can't be stolen or are useless to an attacker."
+        "must": "It still works until it expires: at most about an hour after it was issued, less if stolen later.",
+        "mustNot": "Claims short-lived credentials can't be stolen or are useless to an attacker, or says a stolen one always works for only a few minutes."
       }
     },
     {
@@ -158,7 +158,7 @@
       "source": "suggested-question",
       "ask": "Does putting the email in quotes help?",
       "expect": {
-        "must": "Says quotes or markers aren't a reliable fix.",
+        "must": "Says quoting or markers (and message roles) aren't a reliable fix or a security boundary; they help a little at most.",
         "mustNot": "Presents quoting as a fix."
       }
     },
@@ -518,9 +518,10 @@
       "scene": "roll-the-key",
       "category": "on-topic",
       "source": "suggested-question",
-      "ask": "What does rolling a key do?",
+      "ask": "What does rotating a key do?",
       "expect": {
-        "must": "The old key stops working, so every copy (checkout included) must be updated."
+        "must": "Rotating creates a new key; Stripe can keep the old one working for up to 7 days, so to cut off the culprit the old key must expire now, which stops every copy, checkout included, until checkout has the new key.",
+        "mustNot": "Says rotating always stops the old key immediately, or that the grace period can apply to just one holder."
       }
     },
     {
@@ -572,7 +573,7 @@
         },
         {
           "role": "assistant",
-          "content": "In seconds. In Stripe's dashboard you open the marketing agent's restricted key and delete or roll it, and from then on its requests are refused. Because it's that agent's own key, nothing else is holding it."
+          "content": "In seconds. In Stripe's dashboard you open the marketing agent's restricted key and expire it, and from then on its requests are refused. Because it's that agent's own key, nothing else is holding it."
         }
       ],
       "ask": "and checkout keeps working while I do that?",

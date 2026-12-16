@@ -30,11 +30,17 @@ export default defineConfig({
     serviceWorkers: "block",
     trace: "retain-on-failure",
   },
+  // The M1 launch gate is desktop only (founder, 2026-12-15). Mobile projects run only with
+  // SMOKE_MOBILE=1, are informational, and don't gate anything.
   projects: [
     { name: "desktop", testMatch: "lessons.spec.ts", use: { ...DESKTOP } },
-    { name: "mobile", testMatch: "lessons.spec.ts", use: { ...MOBILE } },
     { name: "desktop-dev", testMatch: "chat.spec.ts", use: { ...DESKTOP, baseURL: `http://127.0.0.1:${DEV_PORT}` } },
-    { name: "mobile-dev", testMatch: "chat.spec.ts", use: { ...MOBILE, baseURL: `http://127.0.0.1:${DEV_PORT}` } },
+    ...(process.env.SMOKE_MOBILE === "1"
+      ? [
+          { name: "mobile", testMatch: "lessons.spec.ts", use: { ...MOBILE } },
+          { name: "mobile-dev", testMatch: "chat.spec.ts", use: { ...MOBILE, baseURL: `http://127.0.0.1:${DEV_PORT}` } },
+        ]
+      : []),
   ],
   webServer: [
     {

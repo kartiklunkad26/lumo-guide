@@ -2,7 +2,7 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Badge, C, ConceptOverlay, Countdown, KeyIcon, fade, overlayMotion } from "@/components/canvas/kit";
+import { Anchor, Badge, C, ConceptOverlay, Countdown, KeyIcon, fade, overlayMotion } from "@/components/canvas/kit";
 
 // Geometry (viewBox 1000 x 560)
 const APP = { x: 60, y: 140, w: 240, h: 150 };
@@ -72,12 +72,18 @@ export function Canvas({ scene }: { scene: string }) {
         <AppTile />
         <AwsCloud showSts={oidcEra} />
         <BillMeter value={bill} />
+        <Anchor id="support-app" x={APP.x} y={APP.y} w={APP.w} h={APP.h} />
+        <Anchor id="request-line" x={LINE_X1} y={LINE_Y - 10} w={LINE_X2 - LINE_X1} h={20} />
+        <Anchor id="aws-account" x={AWS.x} y={AWS.y} w={AWS.w} h={AWS.h} />
+        <Anchor id="bedrock" x={BEDROCK.x} y={BEDROCK.y} w={BEDROCK.w} h={BEDROCK.h} />
+        <Anchor id="aws-bill" x={740} y={36} w={210} h={74} />
 
         {/* Env vars panel with the key */}
         <AnimatePresence>
           {keyEra && (
             <motion.g key="env" {...fade}>
               <rect x={ENV.x} y={ENV.y} width={ENV.w} height={ENV.h} rx={10} fill={C.panel2} stroke={s === "the-leak" ? C.danger : C.faint} />
+              <Anchor id="env-access-key" x={ENV.x} y={ENV.y} w={ENV.w} h={ENV.h} />
               <text x={ENV.x + 14} y={ENV.y + 22} fill={C.muted} fontSize={12}>
                 Environment variables
               </text>
@@ -123,6 +129,8 @@ export function Canvas({ scene }: { scene: string }) {
         </AnimatePresence>
 
         {/* Copies of the key */}
+        {showCopies && <Anchor id="key-copies" x={copyPos(0).x} y={copyPos(0).y} w={copyPos(4).x + 110 - copyPos(0).x} h={58} />}
+        {showCopies && <Anchor id="copy-github-repo" x={copyPos(1).x} y={copyPos(1).y} w={110} h={58} />}
         <AnimatePresence>
           {showCopies &&
             COPIES.map((label, i) => {
@@ -193,6 +201,7 @@ export function Canvas({ scene }: { scene: string }) {
           {showAttacker && (
             <motion.g key="attacker" {...fade}>
               <Attacker />
+              <Anchor id="attacker" x={ATTACKER.x - 60} y={ATTACKER.y - 36} w={120} h={84} />
             </motion.g>
           )}
         </AnimatePresence>
@@ -228,6 +237,7 @@ export function Canvas({ scene }: { scene: string }) {
             >
               ✓ key is valid, access granted
             </motion.text>
+            <Anchor id="bedrock-access-granted" x={BEDROCK.x + BEDROCK.w / 2 - 100} y={BEDROCK.y + BEDROCK.h + 4} w={200} h={16} />
           </>
         )}
 
@@ -239,6 +249,7 @@ export function Canvas({ scene }: { scene: string }) {
       <AnimatePresence mode="wait">
         {s === "cold-open" && (
           <ConceptOverlay
+            anchor="concept-card"
             key="concept"
             term="Short-lived credentials"
             definition="Short-lived credentials expire on their own, usually within an hour, so a stolen copy soon stops working."
@@ -320,6 +331,7 @@ function AwsCloud({ showSts }: { showSts: boolean }) {
             <text x={STS.x + STS.w / 2} y={STS.y + 42} textAnchor="middle" fill={C.muted} fontSize={11}>
               checks badges, issues passes
             </text>
+            <Anchor id="sts-node" x={STS.x} y={STS.y} w={STS.w} h={STS.h} />
           </motion.g>
         )}
       </AnimatePresence>
@@ -413,6 +425,8 @@ function OidcFlow({ replay }: { replay: boolean }) {
         >
           ✕ pass expired, denied
         </motion.text>
+        <Anchor id="sts-denied" x={STS.x + STS.w / 2 - 90} y={STS.y + STS.h + 8} w={180} h={18} />
+        <Anchor id="fresh-pass" x={passHome.x - 22} y={passHome.y - 15} w={260} h={30} />
         {/* The real app keeps working with a fresh pass */}
         <Badge x={passHome.x} y={passHome.y} color={C.safe} />
         <text x={passHome.x + 32} y={passHome.y + 5} fontSize={12}>
@@ -476,6 +490,7 @@ function OidcFlow({ replay }: { replay: boolean }) {
         <tspan fill={C.ink}>③ pass issued, </tspan>
         <Countdown from={3600} to={3540} duration={60} delay={5.4} />
       </motion.text>
+      <Anchor id="fresh-pass" x={passHome.x - 22} y={passHome.y - 15} w={260} h={30} />
     </g>
   );
 }

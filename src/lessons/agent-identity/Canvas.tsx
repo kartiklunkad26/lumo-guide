@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   AgentIcon,
+  Anchor,
   ConceptOverlay,
   Badge,
   C,
@@ -19,10 +20,10 @@ import {
 
 // Geometry (viewBox 1000 x 560)
 const HOLDERS = [
-  { id: "checkout", name: "Checkout", needs: "charges", key: "rk_checkout", scope: "charges only", agent: false },
-  { id: "support", name: "Support agent", needs: "refunds", key: "rk_support", scope: "refunds only", agent: true },
-  { id: "marketing", name: "Marketing agent", needs: "coupons", key: "rk_marketing", scope: "coupons only", agent: true },
-  { id: "coding", name: "Coding agent", needs: "test data", key: "sk_test", scope: "test mode only", agent: true },
+  { id: "checkout", name: "Checkout", needs: "charges", key: "rk_live_… · checkout", scope: "charges only", agent: false },
+  { id: "support", name: "Support agent", needs: "refunds", key: "rk_live_… · support", scope: "refunds only", agent: true },
+  { id: "marketing", name: "Marketing agent", needs: "coupons", key: "rk_live_… · marketing", scope: "coupons only", agent: true },
+  { id: "coding", name: "Coding agent", needs: "test data", key: "sk_test_… · coding", scope: "test mode only", agent: true },
 ];
 const H = { x: 40, w: 230, h: 62 };
 const rowY = (i: number) => 50 + i * 76;
@@ -34,6 +35,12 @@ const TEST = { x: 720, y: 240, w: 240, h: 52 };
 const GATEWAY = { x: 720, y: 400, w: 240, h: 70 };
 const LOG = { x: 300, y: 372, w: 660, h: 168 };
 const OWN_KEY_X = H.x + H.w + 36;
+const HOLDER_ANCHOR: Record<string, string> = {
+  checkout: "checkout-node",
+  support: "support-agent-node",
+  marketing: "marketing-agent-node",
+  coding: "coding-agent-node",
+};
 
 const SHARED_LOG: [string, boolean][] = [
   ["01:02  sk_live_…4f2a   POST /v1/payment_intents   $42.00", false],
@@ -58,6 +65,7 @@ export function Canvas({ scene: s }: { scene: string }) {
   const overlay =
     s === "cold-open" ? (
       <ConceptOverlay
+        anchor="concept-card"
         key="concept"
         term="Agent identity"
         definition="Agent identity means each agent proves who it is with a credential of its own, so you can see what it did and stop just that agent."
@@ -118,6 +126,10 @@ export function Canvas({ scene: s }: { scene: string }) {
 
       {/* Stripe */}
       <Node x={STRIPE.x} y={STRIPE.y} w={STRIPE.w} h={STRIPE.h} title="Stripe" sub="charges · refunds · coupons" tone={rolled ? C.danger : undefined} />
+      <Anchor id="stripe-node" x={STRIPE.x} y={STRIPE.y} w={STRIPE.w} h={STRIPE.h} />
+      {HOLDERS.map((h, i) => (
+        <Anchor key={h.id} id={HOLDER_ANCHOR[h.id]} x={H.x} y={rowY(i)} w={H.w} h={H.h} />
+      ))}
 
       {/* The shared key */}
       <AnimatePresence>
@@ -125,6 +137,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           <motion.g key="shared" {...fade}>
             <Wire from={[KEY.x + 34, KEY.y]} to={STRIPE_IN} color={rolled ? C.danger : overpowered ? C.brass : C.faint} />
             <KeyIcon x={KEY.x} y={KEY.y} scale={1.2} color={rolled ? C.danger : C.brass} />
+            <Anchor id="shared-key" x={KEY.x - 90} y={KEY.y - 23} w={190} h={64} />
             <text x={KEY.x + 4} y={KEY.y + 36} textAnchor="middle" fill={rolled ? C.danger : C.brass} fontSize={13}>
               {rolled ? "sk_live_…4f2a rolled" : "one live key sk_live_…4f2a"}
             </text>
@@ -137,6 +150,9 @@ export function Canvas({ scene: s }: { scene: string }) {
               <Label x={KEY.x + 60} y={KEY.y + 56} color={C.brass} delay={0.6}>
                 full access: charges · refunds · coupons · customers
               </Label>
+            )}
+            {overpowered && (
+              <Anchor id="full-access-label" x={KEY.x + 60 - 155} y={KEY.y + 43} w={310} h={18} />
             )}
           </motion.g>
         )}
@@ -156,6 +172,8 @@ export function Canvas({ scene: s }: { scene: string }) {
         {own && (
           <motion.g key="own" {...fade}>
             <Node x={TEST.x} y={TEST.y} w={TEST.w} h={TEST.h} title="Stripe test mode" sub="fake payments" titleSize={14} tone={C.safe} />
+            <Anchor id="test-mode-node" x={TEST.x} y={TEST.y} w={TEST.w} h={TEST.h} />
+            <Anchor id="named-keys" x={OWN_KEY_X - 20} y={rowMid(0) - 18} w={200} h={rowMid(3) - rowMid(0) + 36} />
             {HOLDERS.map((h, i) => {
               const revoked = s === "see-and-stop" && h.id === "marketing";
               const color = revoked ? C.danger : h.id === "coding" ? C.safe : C.brass;
@@ -188,6 +206,8 @@ export function Canvas({ scene: s }: { scene: string }) {
         {showLog && (
           <motion.g key={`log-${s}`} {...fade}>
             <rect x={LOG.x} y={LOG.y} width={LOG.w} height={LOG.h} rx={12} fill={C.panel} stroke={C.faint} />
+            <Anchor id="request-log" x={LOG.x} y={LOG.y} w={LOG.w} h={LOG.h} />
+            <Anchor id="log-coupon-line" x={LOG.x + 10} y={LOG.y + 56 + 2 * 26 - 15} w={LOG.w - 20} h={21} />
             <text x={LOG.x + 16} y={LOG.y + 24} fill={C.muted} fontSize={12}>
               Stripe request log
             </text>
@@ -208,6 +228,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         {s === "no-key-at-all" && (
           <motion.g key="platform" {...fade}>
             <Node x={GATEWAY.x} y={GATEWAY.y} w={GATEWAY.w} h={GATEWAY.h} title="Cloud · AI gateway" sub="accept platform identity" tone={C.blue} />
+            <Anchor id="platform-identity-node" x={GATEWAY.x} y={GATEWAY.y} w={GATEWAY.w} h={GATEWAY.h} />
             {HOLDERS.filter((h) => h.agent).map((h) => {
               const i = HOLDERS.indexOf(h);
               return (

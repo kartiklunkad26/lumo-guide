@@ -7,7 +7,8 @@ import { lesson as denialOfWallet } from "../../src/lessons/denial-of-wallet/con
 import { lesson as leastPrivilege } from "../../src/lessons/least-privilege-for-coding-agents/content";
 import { lesson as promptInjection } from "../../src/lessons/prompt-injection/content";
 import { lesson as shortLived } from "../../src/lessons/short-lived-credentials/content";
-import type { LessonContent } from "../../src/lessons/types";
+import { ANCHOR_LABELS } from "../../src/lessons/anchor-labels";
+import type { LessonContent, Scene } from "../../src/lessons/types";
 
 const BY_ID: Record<string, LessonContent> = Object.fromEntries(
   [shortLived, promptInjection, denialOfWallet, leastPrivilege, agentIdentity].map((l) => [l.id, l]),
@@ -55,8 +56,38 @@ const diagram = (page: Page, id: string) => visible(page.getByRole("img", { name
 
 async function expectScene(page: Page, lesson: LessonContent, i: number) {
   const scene = lesson.scenes[i];
-  await expect(page.locator("h2")).toHaveText(scene.title);
+  // The floating callout keeps an invisible measuring copy, so only the visible h2 counts.
+  await expect(visible(page.locator("h2"))).toHaveText(scene.title);
   await expect(sceneDot(page, scene.title)).toHaveAttribute("aria-current", "step");
+}
+
+// Same rule as Callout.tsx sceneText(): `note` + `more` once migrated, else legacy `line` + `callout`.
+const moreText = (s: Scene) => (s.note ? s.more : s.callout);
+// "[words](term:id)" renders as "words".
+const plain = (t: string) => t.replace(/\[([^\]]+)\]\(term:[a-z0-9-]+\)/g, "$1");
+const tapOrClick = (mobile: boolean, l: Locator) => (mobile ? l.tap() : l.click());
+
+// 9. The chat sits behind the "Ask about this scene" tab (desktop) or bottom bar (mobile).
+// Open it, check this scene's questions and the input, close it, and check the scene didn't move.
+async function checkChatPanel(page: Page, lesson: LessonContent, i: number, mobile: boolean) {
+  const scene = lesson.scenes[i];
+  const url = page.url();
+  const trigger = visible(page.getByRole("button", { name: "Ask about this scene", exact: true }));
+  await expect(trigger, "9. chat trigger").toBeVisible();
+  await tapOrClick(mobile, trigger);
+  const panel = page.locator("#scene-chat");
+  await expect(panel, "9. chat opens").toBeVisible();
+  await expect(panel.getByText(`About this scene: ${scene.title}.`), "9. intro names this scene").toBeVisible();
+  await expect(panel.getByLabel("Ask the guide a question"), "9. chat input").toBeVisible();
+  await expect(panel.getByLabel("Ask the guide a question"), "9. input focused on open").toBeFocused();
+  for (const q of scene.questions) {
+    await expect(panel.getByRole("button", { name: q, exact: true }), `9. suggested "${q}"`).toBeVisible();
+  }
+  await expectScene(page, lesson, i);
+  await tapOrClick(mobile, panel.getByRole("button", { name: "Close chat" }));
+  await expect(panel, "9. chat closes").toBeHidden();
+  await expectScene(page, lesson, i);
+  expect(page.url(), "9. URL unchanged by the chat").toBe(url);
 }
 
 for (const [index, lesson] of SHIPPING.entries()) {
@@ -85,11 +116,7 @@ for (const [index, lesson] of SHIPPING.entries()) {
           await expect(d, "3. diagram visible").toBeVisible();
           const box = await d.boundingBox();
           expect(box && box.width > 0 && box.height > 0, "3. diagram has size").toBeTruthy();
-          await expect(visible(page.getByText("Ask about this scene")), "9. chat panel").toBeVisible();
-          await expect(page.getByLabel("Ask the guide a question"), "9. chat input").toBeVisible();
-          for (const q of scene.questions) {
-            await expect(page.getByRole("button", { name: q, exact: true }), `9. suggested "${q}"`).toBeVisible();
-          }
+          await checkChatPanel(page, lesson, i, mobile);
           if (mobile) {
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
             expect(overflow, "3. no horizontal scroll on mobile").toBeLessThanOrEqual(0);
@@ -132,6 +159,60 @@ for (const [index, lesson] of SHIPPING.entries()) {
 
       expect(chat.unexpected, "no chat request without the mock").toBe(0);
       expect(chat.seen, "every chat request was mocked").toBe(chat.mocked);
+      expect(errors, "no page errors").toEqual([]);
+    });
+
+    test("13: callout and Read more", async ({ page }, info) => {
+      const mobile = info.project.name === "mobile";
+      const errors = collectErrors(page);
+      const chat = await guardChat(page);
+
+      // 13a. Read more expands and collapses, on the first scene that has more text.
+      const withMore = lesson.scenes.findIndex((s) => moreText(s));
+      expect(withMore, "13a. some scene has Read more text").toBeGreaterThanOrEqual(0);
+      const s = lesson.scenes[withMore];
+      await page.goto(`/lessons/${lesson.id}?scene=${s.id}`);
+      await expectScene(page, lesson, withMore);
+      const more = plain(moreText(s)!);
+      await expect(page.getByText(more), "13a. more text not in page before expanding").toHaveCount(0);
+      const btn = visible(page.getByRole("button", { name: "Read more" }));
+      await expect(btn, "13a. collapsed").toHaveAttribute("aria-expanded", "false");
+      await tapOrClick(mobile, btn);
+      await expect(visible(page.getByText(more)), "13a. more text shown").toBeVisible();
+      const less = visible(page.getByRole("button", { name: "Show less" }));
+      await expect(less, "13a. expanded").toHaveAttribute("aria-expanded", "true");
+      await tapOrClick(mobile, less);
+      await expect(page.getByText(more), "13a. collapses").toHaveCount(0);
+
+      // 13b. Desktop only (mobile layout is out of scope for now): on a scene with an anchor,
+      // the callout floats over the stage, shows the note, and stays inside the stage.
+      const anchored = lesson.scenes.findIndex((x) => x.note && x.anchor && x.placement !== "dock");
+      if (mobile) {
+        // not checked
+      } else if (anchored < 0) {
+        test.info().annotations.push({ type: "skip-13b", description: `${lesson.id}: no migrated scene with an anchor yet` });
+      } else {
+        const a = lesson.scenes[anchored];
+        await page.goto(`/lessons/${lesson.id}?scene=${a.id}`);
+        await expectScene(page, lesson, anchored);
+        const label = ANCHOR_LABELS[lesson.id]?.[a.anchor!];
+        expect(label, `13b. anchor ${a.anchor} is in anchors.ts`).toBeTruthy();
+        const card = visible(page.locator("[data-callout-card]"));
+        await expect(card, "13b. one visible callout").toHaveCount(1);
+        await expect(card.getByText(plain(a.note!)), "13b. note shown").toBeVisible();
+        {
+          await expect(card, "13b. floats on desktop").toHaveAttribute("data-callout-card", "float");
+          const stage = await diagram(page, a.id).boundingBox();
+          const box = await card.boundingBox();
+          expect(stage && box, "13b. boxes").toBeTruthy();
+          const inside =
+            box!.x >= stage!.x - 1 && box!.y >= stage!.y - 1 &&
+            box!.x + box!.width <= stage!.x + stage!.width + 1 && box!.y + box!.height <= stage!.y + stage!.height + 1;
+          expect(inside, "13b. callout stays inside the stage").toBe(true);
+        }
+      }
+
+      expect(chat.mocked, "no chat requests").toBe(0);
       expect(errors, "no page errors").toEqual([]);
     });
 
@@ -190,7 +271,12 @@ test.describe("site", () => {
     const chat = await guardChat(page);
     for (const scene of denialOfWallet.scenes) {
       await page.goto(`/lessons/${denialOfWallet.id}?scene=${scene.id}`);
-      await expect(page.locator("h2")).toHaveText(scene.title);
+      await expect(visible(page.locator("h2"))).toHaveText(scene.title);
+      // "Read more" text isn't in the page until expanded.
+      if (moreText(scene)) {
+        await visible(page.getByRole("button", { name: "Read more" })).click();
+        await expect(visible(page.getByText(plain(moreText(scene)!))), "12. Read more expanded").toBeVisible();
+      }
       const text = `${await page.locator("body").innerText()}\n${await diagram(page, scene.id).textContent()}`;
       expect(text, `12. no $10 a month on ${scene.id}`).not.toMatch(TEN_A_MONTH);
       if (scene.id === "behind-the-scenes") {

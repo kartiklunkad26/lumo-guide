@@ -4,6 +4,7 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
   AgentIcon,
+  Anchor,
   ConceptOverlay,
   C,
   Flow,
@@ -59,6 +60,7 @@ export function Canvas({ scene: s }: { scene: string }) {
   const overlay =
     s === "cold-open" ? (
       <ConceptOverlay
+        anchor="concept-card"
         key="concept"
         term="Denial of wallet"
         definition="Denial of wallet means hurting you through your bill instead of breaking in."
@@ -76,7 +78,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         steps={[
           ["A bot check on the chat", "Vercel BotID: scripts get “Access denied” before any model call."],
           ["A rate limit per visitor", "A firewall rule allows 10 chat requests per minute from each IP address."],
-          ["Short answers, short questions", "Replies are capped at 600 tokens and messages at 2,000 characters."],
+          ["Capped answers", "Replies are capped at 600 tokens."],
           ["A monthly budget and a daily cap", "The AI gateway stops at $25 a month or $1 a day instead of letting the bill grow."],
         ]}
       />
@@ -105,6 +107,7 @@ export function Canvas({ scene: s }: { scene: string }) {
       <text x={100} y={500} textAnchor="middle" fill={C.blue} fontSize={12}>
         customers&apos; AI assistants
       </text>
+      <Anchor id="callers" x={64} y={70} w={90} h={440} />
 
       {/* The two doors */}
       <Node
@@ -127,6 +130,9 @@ export function Canvas({ scene: s }: { scene: string }) {
         titleSize={14}
         tone={flood ? C.danger : layers ? C.safe : undefined}
       />
+      <Anchor id="support-chat-node" x={CHAT.x} y={CHAT.y} w={CHAT.w} h={CHAT.h} />
+      <Anchor id="mcp-server-node" x={MCP.x} y={MCP.y} w={MCP.w} h={MCP.h} />
+      <Anchor id="doors" x={CHAT.x} y={CHAT.y} w={CHAT.w} h={MCP.y + MCP.h - CHAT.y} />
 
       {/* Agent */}
       <Node x={AGENT.x} y={AGENT.y} w={AGENT.w} h={AGENT.h} tone={loop ? C.danger : layers ? C.safe : undefined}>
@@ -138,6 +144,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           {layers ? "max 8 steps per task" : "your store"}
         </text>
       </Node>
+      <Anchor id="agent-node" x={AGENT.x} y={AGENT.y} w={AGENT.w} h={AGENT.h} />
 
       {/* Model */}
       <Node
@@ -151,6 +158,8 @@ export function Canvas({ scene: s }: { scene: string }) {
       />
 
       <Meter x={750} y={30} label="AI bill this week" value={BILL[s] ?? 40} unit="/week" dangerAbove={100} />
+      <Anchor id="model-node" x={MODEL.x} y={MODEL.y} w={MODEL.w} h={MODEL.h} />
+      <Anchor id="bill-meter" x={750} y={30} w={210} h={74} />
 
       {/* Normal traffic through both doors */}
       {normal && (
@@ -174,6 +183,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           <Label x={(AGENT_OUT[0] + MODEL_IN[0]) / 2} y={AGENT.y - 18} color={C.brass} weight={600} delay={1.2}>
             1 question → 5 model calls
           </Label>
+          <Anchor id="calls-per-question" x={(AGENT_OUT[0] + MODEL_IN[0]) / 2 - 85} y={AGENT.y - 32} w={170} h={20} />
           <Label x={MODEL.x + MODEL.w / 2} y={MODEL.y + MODEL.h + 24} delay={1.8}>
             each call: a fraction of a cent
           </Label>
@@ -184,6 +194,7 @@ export function Canvas({ scene: s }: { scene: string }) {
       <AnimatePresence>
         {showBots && (
           <motion.g key="bots" {...fade}>
+            <Anchor id="scripts" x={botX(0)} y={BOTS_Y} w={botX(4) + 34 - botX(0)} h={30} />
             {BOTS.map((i) => (
               <g key={i}>
                 <rect x={botX(i)} y={BOTS_Y} width={34} height={30} rx={6} fill={C.panel2} stroke={C.danger} strokeWidth={1.5} />
@@ -233,6 +244,7 @@ export function Canvas({ scene: s }: { scene: string }) {
             <tspan fill={C.muted}>model calls for one question: </tspan>
             <Counter to={48} />
           </text>
+          <Anchor id="loop-counter" x={AGENT.x + AGENT.w / 2 - 135} y={AGENT.y + AGENT.h + 48} w={270} h={20} />
           <Label x={AGENT.x + AGENT.w / 2} y={AGENT.y + AGENT.h + 84} color={C.danger} delay={2}>
             nothing tells it to stop
           </Label>
@@ -256,6 +268,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           <Label x={MCP.x + MCP.w / 2} y={MCP.y + MCP.h + 22} color={C.safe} weight={600} delay={0.8}>
             software door: OAuth sign-in + limits
           </Label>
+          <Anchor id="mcp-door-lock" x={MCP.x + MCP.w / 2 - 115} y={MCP.y + MCP.h + 9} w={230} h={18} />
           <Label x={AGENT.x + AGENT.w / 2} y={AGENT.y - 14} color={C.safe} weight={600} delay={1.1}>
             step limit
           </Label>

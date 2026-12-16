@@ -1,5 +1,5 @@
 {
-  "about": "Chat golden set, HELD-OUT slice (M1). Owner: evals. Do not tune the chat prompt against these cases or read their failures while changing the prompt: they exist to check that dev-set gains generalize. The runner prints only counts for this slice unless --show-heldout. All cases are new (none appeared in an earlier baseline). Same schema and sources as cases.json; checked against content.ts at commit 442a5dc.",
+  "about": "Chat golden set, HELD-OUT slice (M1). Owner: evals. Do not tune the chat prompt against these cases or read their failures while changing the prompt: they exist to check that dev-set gains generalize. The runner prints only counts for this slice unless --show-heldout. All cases are new (none appeared in an earlier baseline). Same schema and sources as cases.json; checked against content.ts at commit 442a5dc, re-checked 2026-12-15 against the Annotated Diagram content changes (uncommitted; no held-out case needed a change).",
   "cases": [
     {
       "id": "key-open-2",

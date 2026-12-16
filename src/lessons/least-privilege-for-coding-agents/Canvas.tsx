@@ -4,6 +4,7 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
   AgentIcon,
+  Anchor,
   ConceptOverlay,
   C,
   Flow,
@@ -51,6 +52,7 @@ export function Canvas({ scene: s }: { scene: string }) {
   const overlay =
     s === "cold-open" ? (
       <ConceptOverlay
+        anchor="concept-card"
         key="concept"
         term="Least privilege"
         definition="Least privilege means giving each tool only the access its job needs."
@@ -82,6 +84,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         {asked && (
           <motion.g key="ask" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
             <rect x={LAPTOP.x} y={40} width={LAPTOP.w} height={36} rx={10} fill={C.ink} />
+            <Anchor id="your-request" x={LAPTOP.x} y={40} w={LAPTOP.w} h={36} />
             <text x={LAPTOP.x + 16} y={63} fill={C.panel} fontSize={13} fontWeight={600}>
               You: “clean up the test orders”
             </text>
@@ -105,6 +108,8 @@ export function Canvas({ scene: s }: { scene: string }) {
           edits files · runs commands
         </text>
       </Node>
+      <Anchor id="coding-agent-node" x={AGENT.x} y={AGENT.y} w={AGENT.w} h={AGENT.h} />
+      <Anchor id="env-and-logins" x={ENV.x} y={ENV.y} w={ENV.w} h={ENV.h} />
 
       {/* .env */}
       <Node x={ENV.x} y={ENV.y} w={ENV.w} h={ENV.h} tone={fixed ? C.safe : credsLit ? C.brass : undefined}>
@@ -142,6 +147,10 @@ export function Canvas({ scene: s }: { scene: string }) {
         </Node>
         <Node x={RES.x} y={STRIPE.y} w={RES.w} h={STRIPE.h} title="Stripe (live)" sub="real customers' payments" align="left" />
         <Node x={RES.x} y={CLOUD.y} w={RES.w} h={CLOUD.h} title="Cloud account" sub="servers, storage, backups" align="left" />
+        <Anchor id="production-database" x={RES.x} y={PROD.y} w={RES.w} h={PROD.h} />
+        <Anchor id="prod-orders-count" x={RES.x + 12} y={PROD.y + 54} w={200} h={22} />
+        <Anchor id="stripe-live" x={RES.x} y={STRIPE.y} w={RES.w} h={STRIPE.h} />
+        <Anchor id="cloud-account" x={RES.x} y={CLOUD.y} w={RES.w} h={CLOUD.h} />
       </motion.g>
 
       {/* The request goes straight to production */}
@@ -159,6 +168,7 @@ export function Canvas({ scene: s }: { scene: string }) {
       <AnimatePresence>
         {s === "no-pause" && (
           <motion.g key="terminal" {...fade}>
+            <Anchor id="terminal-delete-line" x={PANEL.x + 12} y={PANEL.y + 44 + 4 * 17 - 13} w={100} h={17} />
             <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={12} fill={C.panel} stroke={C.faint} />
             <text x={PANEL.x + 16} y={PANEL.y + 22} fill={C.muted} fontSize={12}>
               Terminal · 23:41
@@ -178,6 +188,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           <motion.g key="dev" {...fade}>
             <Wire from={[ENV.x + ENV.w / 2, ENV.y + ENV.h]} to={[DEV.x, DEV.y + DEV.h / 2]} color={C.safe} />
             <Node x={DEV.x} y={DEV.y} w={DEV.w} h={DEV.h} title="Dev database" sub="fake orders · safe to break" tone={C.safe} />
+            <Anchor id="dev-database" x={DEV.x} y={DEV.y} w={DEV.w} h={DEV.h} />
             <Label x={RES.x + RES.w / 2} y={CLOUD.y + CLOUD.h + 26} color={C.safe} weight={600} delay={0.6}>
               production: out of the agent&apos;s reach
             </Label>
@@ -190,6 +201,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         {s === "ask-first" && (
           <motion.g key="approval" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 1, duration: 0.5 }}>
             <rect x={680} y={PANEL.y} width={280} height={PANEL.h} rx={12} fill={C.panel} stroke={C.safe} strokeOpacity={0.6} />
+            <Anchor id="approval-card" x={680} y={PANEL.y} w={280} h={PANEL.h} />
             <text x={696} y={PANEL.y + 24} fill={C.muted} fontSize={12}>
               Coding agent wants to run:
             </text>

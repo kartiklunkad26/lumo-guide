@@ -333,15 +333,16 @@ export function Countdown({ from, to, duration, delay }: { from: number; to: num
 
 /* ---------- HTML overlays (pass as Stage `overlay`, with a key) ---------- */
 
-type AlertProps = { meta: string; title: string; body: ReactNode; foot?: string };
+type AlertProps = { meta: string; title: string; body: ReactNode; foot?: string; /** Callout anchor id for the card. */ anchor?: string };
 
-export function AlertOverlay({ meta, title, body, foot }: AlertProps) {
+export function AlertOverlay({ meta, title, body, foot, anchor }: AlertProps) {
   return (
     <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center">
       <motion.div
         initial={{ scale: 0.9 }}
         animate={{ scale: [0.9, 1.03, 1] }}
         transition={{ duration: 0.6, delay: 0.3 }}
+        data-anchor={anchor}
         className="w-[min(440px,82%)] rounded-3xl bg-slate-900/95 p-5 shadow-2xl ring-1 ring-red-400/50"
       >
         <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -367,7 +368,10 @@ export function ConceptOverlay({
   tag,
   exampleLabel = "Example",
   example,
+  anchor,
 }: {
+  /** Callout anchor id for the term card. */
+  anchor?: string;
   term: string;
   definition: string;
   tag: string;
@@ -379,7 +383,7 @@ export function ConceptOverlay({
       {...overlayMotion}
       className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-2 sm:gap-4 sm:p-6"
     >
-      <div className="w-full max-w-xl rounded-2xl bg-slate-900/95 px-3 py-1.5 shadow-2xl ring-1 ring-slate-700 sm:px-5 sm:py-4">
+      <div data-anchor={anchor} className="w-full max-w-xl rounded-2xl bg-slate-900/95 px-3 py-1.5 shadow-2xl ring-1 ring-slate-700 sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <p className="text-base font-semibold text-slate-100 sm:text-2xl">{term}</p>
           <span className="rounded-full bg-amber-300/10 px-2 py-0.5 text-[10px] font-medium text-amber-200 ring-1 ring-amber-300/30 sm:text-xs">
@@ -467,5 +471,36 @@ export function TableOverlay({ head, rows }: { head: string[]; rows: string[][] 
         </tbody>
       </table>
     </motion.div>
+  );
+}
+
+/* ---------- Callout anchors ---------- */
+
+/**
+ * Marks a diagram element the scene's callout can point at. Coordinates are stage viewBox units
+ * (1000 x 560), declared rather than measured, so animation doesn't move the target. Inside a
+ * transformed group, add the group's offset yourself: the lookup reads these attributes as-is.
+ * HTML overlays (ConceptOverlay, AlertOverlay) take an `anchor` prop instead; those scenes always dock.
+ */
+export function Anchor({
+  id,
+  x,
+  y,
+  w,
+  h,
+  children,
+}: {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  children?: ReactNode;
+}) {
+  return (
+    <g>
+      {children}
+      <rect data-anchor={id} x={x} y={y} width={w} height={h} fill="none" pointerEvents="none" />
+    </g>
   );
 }

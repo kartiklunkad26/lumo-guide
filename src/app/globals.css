@@ -5,6 +5,13 @@
   --foreground: #171717;
 }
 
+/* lumo design tokens (brand-approved; match kit.tsx `C`). Dark only for now. */
+:root {
+  --lumo-bg:#020617; --lumo-panel:#0f172a; --lumo-panel-2:#1e293b;
+  --lumo-ink:#e2e8f0; --lumo-body:#cbd5e1; --lumo-muted:#94a3b8; --lumo-faint:#334155;
+  --lumo-brass:#f5b942; --lumo-brass-dim:#8a6d2e; --lumo-danger:#f87171; --lumo-safe:#34d399;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -23,4 +30,14 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Callout anchor dot: brass ring pulse. A static ring with reduced motion. */
+@keyframes lumo-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lumo-brass) 50%, transparent); }
+  100% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--lumo-brass) 0%, transparent); }
+}
+.lumo-pulse { animation: lumo-ring 2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lumo-pulse { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--lumo-brass) 35%, transparent); }
 }

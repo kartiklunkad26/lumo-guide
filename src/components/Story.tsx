@@ -1,15 +1,17 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { GLOSSARY } from "@/lib/glossary";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { markSceneSeen, readProgress } from "@/lib/progress";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { ANCHOR_LABELS } from "@/lessons/anchor-labels";
 import { CANVASES } from "@/lessons/canvases";
 import type { JourneyContext } from "@/lessons/journeys";
-import type { LessonContent, Scene } from "@/lessons/types";
-
-type Msg = { role: "user" | "assistant"; content: string };
+import type { LessonContent } from "@/lessons/types";
+import { CalloutCard, Leader, Pin } from "./Callout";
+import { cardWidth, place, type Rect, type Side } from "./placement";
+import { SceneChat } from "./SceneChat";
 
 export function Story({ lesson, journey }: { lesson: LessonContent; journey: JourneyContext | null }) {
   const scenes = lesson.scenes;
@@ -53,311 +55,346 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
-      if (e.key === "ArrowRight") go(i + 1);
-      if (e.key === "ArrowLeft") go(i - 1);
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, [contenteditable], [data-no-arrows]")) return;
+      if (document.querySelector("[data-term-popover]")) return;
+      go(i + (e.key === "ArrowRight" ? 1 : -1));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [i, go]);
 
-  // Diagram with Back / Next underneath; rendered in the right pane on desktop, inline on mobile.
-  const visual = (
-    <div className="flex w-full flex-col gap-5">
-      <Canvas scene={scene.id} />
-      <nav className="flex items-center gap-3">
-        <button
-          onClick={() => go(i - 1)}
-          disabled={i === 0}
-          className="rounded-lg px-4 py-2 ring-1 ring-slate-700 hover:bg-slate-900 disabled:opacity-30"
-        >
-          ← Back
-        </button>
-        <div className="flex flex-1 justify-center gap-2">
-          {scenes.map((s, n) => (
-            <button
-              key={s.id}
-              onClick={() => go(n)}
-              aria-label={`Go to scene: ${s.title}`}
-              aria-current={n === i ? "step" : undefined}
-              className={`h-2 rounded-full transition-all ${n === i ? "w-8 bg-slate-100" : "w-2 bg-slate-700 hover:bg-slate-500"}`}
-            />
-          ))}
-        </div>
-        {!isFinal ? (
-          <button
-            onClick={() => go(i + 1)}
-            className="rounded-lg bg-slate-100 px-4 py-2 font-medium text-slate-950 hover:bg-white"
-          >
-            Next →
-          </button>
-        ) : journey?.next?.live ? (
-          <Link
-            href={`/lessons/${journey.next.id}`}
-            title={journey.next.title}
-            className="rounded-lg bg-emerald-300 px-4 py-2 font-medium text-slate-950 hover:bg-emerald-200"
-          >
-            Next lesson →
-          </Link>
-        ) : (
-          <Link
-            href="/#journey"
-            className="rounded-lg bg-slate-100 px-4 py-2 font-medium text-slate-950 hover:bg-white"
-          >
-            All lessons →
-          </Link>
-        )}
-      </nav>
-    </div>
-  );
+  // ---- Callout: float it next to its anchor on desktop, otherwise dock it under the stage ----
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const [moreFor, setMoreFor] = useState<string | null>(null); // Read more resets on scene change
+  const expanded = moreFor === scene.id;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { w: stageW, h: stageH, rect, overlay } = useStageAnchor(stageRef, scene.anchor, scene.id);
+  const k = stageW / 1000;
+  const anchorPx: Rect | null = rect && { x: rect.x * k, y: rect.y * k, w: rect.w * k, h: rect.h * k };
+  // Anchors on HTML overlays (concept cards) always dock, so the card never covers the overlay.
+  const floatable =
+    desktop && !!scene.note && !!anchorPx && !overlay && scene.placement !== "dock" && stageW > 0;
+
+  // Card height now, and its collapsed height for this scene (cards always open collapsed).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [heights, setHeights] = useState({ scene: "", collapsed: 0, now: 0 });
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!floatable || !el) return;
+    const measure = () =>
+      setHeights((p) => {
+        const now = el.offsetHeight;
+        const collapsed = expanded && p.scene === scene.id ? p.collapsed : now;
+        return p.scene === scene.id && p.collapsed === collapsed && p.now === now ? p : { scene: scene.id, collapsed, now };
+      });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [floatable, scene.id, expanded]);
+  const cardH = heights.now;
+
+  // The stage's width without a docked card under it. Float vs dock is decided at this size, because
+  // docking shrinks the stage, and a shrunken stage would keep the card docked.
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [fullW, setFullW] = useState(0);
+  useLayoutEffect(() => {
+    const el = columnRef.current;
+    if (!el) return;
+    const measure = () => setFullW(Math.min(el.clientWidth, 1400, ((window.innerHeight - 192) * 1000) / 560));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  const cardW = cardWidth(stageW);
+  const placeAt = (h: number, keep?: Side, w = stageW) =>
+    rect && w > 0
+      ? place({
+          stageW: w,
+          stageH: w * 0.56,
+          anchor: { x: (rect.x * w) / 1000, y: (rect.y * w) / 1000, w: (rect.w * w) / 1000, h: (rect.h * w) / 1000 },
+          cardW: cardWidth(w),
+          cardH: h,
+          prefer: scene.placement && scene.placement !== "dock" ? scene.placement : undefined,
+          keep,
+          force: !!keep,
+        })
+      : null;
+  // The side is chosen with the card collapsed. Read more then keeps that side (clamped, scrolling
+  // inside) instead of jumping to the docked card below the stage.
+  const collapsedKnown = floatable && heights.scene === scene.id && heights.collapsed > 0;
+  const atFull = collapsedKnown ? placeAt(heights.collapsed, undefined, fullW || stageW) : null;
+  // While the stage is still shrunk from a docked scene, hold the full-size side until it grows back.
+  const base = atFull ? (placeAt(heights.collapsed) ?? placeAt(heights.collapsed, atFull.side)) : null;
+  const placed = base && expanded ? placeAt(cardH, base.side) : base;
+  const floating = !!placed;
+  const measuring = floatable && (heights.scene !== scene.id || heights.collapsed === 0);
+  const docked = !floating && !measuring;
+
+  // Desktop docked card: shrink the stage by the card's height so Next stays on screen.
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [dockH, setDockH] = useState(0);
+  useLayoutEffect(() => {
+    const el = dockRef.current;
+    if (!docked || !el) return;
+    const measure = () => setDockH(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [docked, scene.id]);
+  const dockBudget = desktop && docked ? dockH + 16 : 0;
+  const pointingAt =
+    anchorPx && scene.anchor ? (scene.pointingAt ?? ANCHOR_LABELS[lesson.id]?.[scene.anchor] ?? null) : null;
+
+  const cardProps = {
+    scene,
+    index: i,
+    total: scenes.length,
+    expanded,
+    onExpand: (open: boolean) => setMoreFor(open ? scene.id : null),
+    footer: isFinal ? <Finished journey={journey} /> : undefined,
+  };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 lg:h-screen lg:flex-row lg:overflow-hidden">
-      {/* Left column: Brief on top, compact Explain further (chat) below */}
-      <div className="flex flex-col border-slate-800 lg:w-[420px] lg:shrink-0 lg:border-r">
-        <header className="flex flex-col gap-1 px-5 pt-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-xs text-slate-500">
-              {journey ? `${journey.name} · ${journey.position} of ${journey.total}` : "lumo.guide"}
-            </p>
-            <Link href="/#journey" className="shrink-0 text-sm text-slate-500 hover:text-slate-300">
-              ← All lessons
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-dvh flex-col bg-(--lumo-bg) pb-[72px] text-(--lumo-ink) lg:pb-0">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-(--lumo-panel-2) px-4 lg:h-16 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2 text-sm text-(--lumo-muted)">
+            <Link href="/" className="flex shrink-0 items-center gap-2 hover:text-(--lumo-ink)">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-(--lumo-brass)" />
+              <span className="sr-only lg:not-sr-only">lumo.guide</span>
             </Link>
+            {journey && (
+              <>
+                <span aria-hidden="true" className="hidden lg:inline">/</span>
+                <Link href="/#journey" className="hidden shrink-0 hover:text-(--lumo-ink) lg:inline">
+                  {journey.name}
+                </Link>
+              </>
+            )}
+            <span aria-hidden="true" className="hidden lg:inline">/</span>
+            <h1 className="truncate text-[15px] font-semibold text-(--lumo-ink) lg:text-sm lg:font-normal">{lesson.title}</h1>
           </div>
-          <h1 className="text-lg font-semibold tracking-tight">{lesson.title}</h1>
+          <p className="shrink-0 text-sm text-(--lumo-muted)">
+            <span className="lg:hidden">
+              {i + 1} / {scenes.length}
+            </span>
+            <span className="hidden lg:inline">
+              Scene {i + 1} of {scenes.length}
+            </span>
+          </p>
         </header>
 
-        {/* Visual comes right after the header on small screens */}
-        <div className="p-5 lg:hidden">{visual}</div>
+        <p className="sr-only" aria-live="polite">
+          Scene {i + 1} of {scenes.length}: {scene.title}
+        </p>
 
-        <section className="flex flex-col gap-4 px-5 pb-5 lg:flex-1 lg:overflow-y-auto lg:pt-6">
-          {resumeAt !== null && (
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-900 px-3 py-2 text-sm ring-1 ring-slate-800">
-              <span className="text-slate-400">You stopped at “{scenes[resumeAt].title}”.</span>
-              <button onClick={() => go(resumeAt)} className="shrink-0 font-medium text-amber-300 hover:text-amber-200">
-                Continue →
-              </button>
+        <main className="flex flex-col items-center px-2 pt-2 lg:flex-1 lg:justify-center lg:px-12 lg:py-7">
+          <div
+            ref={columnRef}
+            className="flex w-full max-w-[720px] flex-col items-center gap-3 lg:max-w-none"
+            style={{ "--dock": `${dockBudget}px` } as React.CSSProperties}
+          >
+            {resumeAt !== null && (
+              <div className="flex w-full items-center justify-between gap-3 rounded-lg bg-(--lumo-panel) px-3 py-1.5 text-sm ring-1 ring-(--lumo-faint)">
+                <span className="text-(--lumo-muted)">You stopped at “{scenes[resumeAt].title}”.</span>
+                <button
+                  type="button"
+                  onClick={() => go(resumeAt)}
+                  className="min-h-9 shrink-0 font-medium text-(--lumo-brass) hover:underline"
+                >
+                  Continue →
+                </button>
+              </div>
+            )}
+
+            <div className="relative w-full lg:w-[min(100%,1400px,(100dvh-192px-var(--dock))*1000/560)]">
+              <div ref={stageRef} className="relative">
+                <Canvas scene={scene.id} />
+              </div>
+              {floatable && (
+                <CalloutCard
+                  key={scene.id}
+                  ref={cardRef}
+                  variant="float"
+                  hidden={!floating}
+                  style={{
+                    left: placed?.card.x ?? 0,
+                    top: placed?.card.y ?? 0,
+                    width: cardW,
+                    maxHeight: stageH - 24,
+                  }}
+                  {...cardProps}
+                />
+              )}
+              {placed && <Leader placed={placed} stageW={stageW} stageH={stageH} sceneId={scene.id} />}
+              {docked && anchorPx && <Pin x={anchorPx.x + anchorPx.w / 2} y={anchorPx.y} />}
             </div>
-          )}
-          <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Brief</p>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={scene.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.3 }}
+
+            {docked && (
+              <div ref={dockRef} className="flex w-full justify-center lg:w-[min(720px,100%)]">
+                <CalloutCard key={scene.id} variant="dock" pointingAt={pointingAt} {...cardProps} />
+              </div>
+            )}
+          </div>
+        </main>
+
+        <nav
+          aria-label="Scenes"
+          className="flex shrink-0 items-center justify-between gap-2 px-4 py-4 lg:sticky lg:bottom-0 lg:z-20 lg:h-[72px] lg:bg-(--lumo-bg) lg:justify-center lg:gap-10 lg:border-t lg:border-(--lumo-panel-2) lg:py-0"
+        >
+          <button
+            type="button"
+            onClick={() => go(i - 1)}
+            disabled={i === 0}
+            className="h-11 min-w-[88px] rounded-lg px-3 whitespace-nowrap lg:px-4 text-(--lumo-ink) ring-1 ring-(--lumo-faint) hover:bg-(--lumo-panel) disabled:opacity-30 lg:min-w-28"
+          >
+            ← Back
+          </button>
+          <div className="flex items-center">
+            {scenes.map((s, n) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => go(n)}
+                aria-label={`Go to scene: ${s.title}`}
+                aria-current={n === i ? "step" : undefined}
+                className="group grid h-6 place-items-center px-0.5 lg:px-2"
+              >
+                <span
+                  className={`block rounded-full transition-all ${
+                    n === i
+                      ? "h-1.5 w-[18px] bg-(--lumo-brass) lg:h-2 lg:w-[22px]"
+                      : `h-1.5 w-1.5 lg:h-2 lg:w-2 ${n < i ? "bg-(--lumo-brass-dim)" : "bg-(--lumo-faint)"} group-hover:bg-(--lumo-muted)`
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+          {!isFinal ? (
+            <button
+              type="button"
+              onClick={() => go(i + 1)}
+              className="h-11 min-w-[88px] rounded-lg bg-(--lumo-brass) px-3 font-medium whitespace-nowrap lg:px-4 text-(--lumo-bg) hover:brightness-110 lg:min-w-28"
             >
-              <p className="text-xs text-slate-500">{scene.act}</p>
-              <h2 className="mt-1 text-2xl font-semibold">{scene.title}</h2>
-              <p className="mt-2 text-slate-300">{scene.line}</p>
-              {scene.callout && (
-                <p className="mt-3 border-l-2 border-amber-300/70 pl-3 text-amber-200">{scene.callout}</p>
-              )}
-              {isFinal && <Finished journey={journey} />}
-              {scene.terms.length > 0 && (
-                <div className="mt-6 border-t border-slate-800 pt-4">
-                  <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Key terms</p>
-                  <dl className="mt-3 space-y-3">
-                    {scene.terms.map((id) => (
-                      <div key={id}>
-                        <dt className="text-sm font-medium text-slate-200">{GLOSSARY[id].term}</dt>
-                        <dd className="mt-0.5 text-sm leading-relaxed text-slate-400">{GLOSSARY[id].definition}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </section>
+              Next →
+            </button>
+          ) : journey?.next?.live ? (
+            <Link
+              href={`/lessons/${journey.next.id}`}
+              title={journey.next.title}
+              className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-safe) px-3 lg:px-4 font-medium text-(--lumo-bg) hover:brightness-110 lg:min-w-28"
+            >
+              Next lesson →
+            </Link>
+          ) : (
+            <Link
+              href="/#journey"
+              className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-brass) px-3 lg:px-4 font-medium text-(--lumo-bg) hover:brightness-110 lg:min-w-28"
+            >
+              All lessons →
+            </Link>
+          )}
+        </nav>
 
-        <Chat lessonId={lesson.id} scenes={scenes} currentScene={scene.id} />
+        <SceneChat lessonId={lesson.id} scenes={scenes} currentScene={scene.id} desktop={desktop} />
       </div>
-
-      {/* Right: Visual */}
-      <main className="hidden flex-1 items-center justify-center p-8 lg:flex">
-        <div className="w-full max-w-[1400px]">{visual}</div>
-      </main>
-    </div>
+    </MotionConfig>
   );
+}
+
+/**
+ * The stage's size in px and the scene anchor's rect in viewBox units. SVG anchors are read from their
+ * declared attributes (never measured from the drawing). HTML overlay anchors use layout offsets, which
+ * ignore transforms, so entrance animations don't move them. Re-read on resize and when the diagram changes.
+ */
+function useStageAnchor(stageRef: RefObject<HTMLDivElement | null>, id: string | undefined, sceneId: string) {
+  const [state, setState] = useState<{ w: number; h: number; rect: Rect | null; overlay: boolean }>({
+    w: 0,
+    h: 0,
+    rect: null,
+    overlay: false,
+  });
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const find = () => (id ? stage.querySelector(`[data-anchor="${CSS.escape(id)}"]`) : null);
+    const read = () => {
+      const el = find();
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      const overlay = el instanceof HTMLElement;
+      let rect: Rect | null = null;
+      if (el instanceof HTMLElement) {
+        const k = w / 1000;
+        let x = 0;
+        let y = 0;
+        for (let n: HTMLElement | null = el; n && n !== stage; n = n.offsetParent as HTMLElement | null) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+        }
+        rect = k > 0 ? { x: x / k, y: y / k, w: el.offsetWidth / k, h: el.offsetHeight / k } : null;
+      } else if (el) {
+        const num = (a: string) => Number(el.getAttribute(a) ?? 0);
+        rect = { x: num("x"), y: num("y"), w: num("width"), h: num("height") };
+      }
+      setState((p) =>
+        p.w === w && p.h === h && p.overlay === overlay && JSON.stringify(p.rect) === JSON.stringify(rect)
+          ? p
+          : { w, h, rect, overlay },
+      );
+    };
+    read();
+    // Overlays can mount a beat after the scene changes, so check once things have settled.
+    const warn =
+      id && process.env.NODE_ENV !== "production"
+        ? window.setTimeout(() => {
+            if (!find()) console.warn(`[callout] anchor ${id} not on scene ${sceneId}`);
+          }, 1500)
+        : undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(stage);
+    const mo = new MutationObserver(read);
+    mo.observe(stage, { childList: true, subtree: true });
+    return () => {
+      window.clearTimeout(warn);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [stageRef, id, sceneId]);
+  return state;
 }
 
 function Finished({ journey }: { journey: JourneyContext | null }) {
   const next = journey?.next;
   return (
-    <div className="mt-5 rounded-xl bg-emerald-400/10 p-4 ring-1 ring-emerald-400/25">
-      <p className="text-sm font-medium text-emerald-300">Lesson complete · saved in this browser</p>
+    <div className="mt-3 rounded-xl bg-(--lumo-safe)/10 p-4 ring-1 ring-(--lumo-safe)/25">
+      <p className="text-sm font-medium text-(--lumo-safe)">Lesson complete · saved in this browser</p>
       {next ? (
         next.live ? (
-          <Link href={`/lessons/${next.id}`} className="mt-2 block font-semibold text-slate-100 hover:underline">
+          <Link href={`/lessons/${next.id}`} className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
             Next in {journey.name}: {next.title} →
           </Link>
         ) : (
-          <p className="mt-2 text-sm text-slate-300">
-            Next in {journey.name}: <span className="font-semibold text-slate-100">{next.title}</span>, coming soon.
+          <p className="mt-2 text-sm text-(--lumo-body)">
+            Next in {journey.name}: <span className="font-semibold text-(--lumo-ink)">{next.title}</span>, coming soon.
           </p>
         )
       ) : (
-        <Link href="/#journey" className="mt-2 block font-semibold text-slate-100 hover:underline">
+        <Link href="/#journey" className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
           Back to all lessons →
         </Link>
       )}
     </div>
-  );
-}
-
-function Chat({
-  lessonId,
-  scenes,
-  currentScene,
-}: {
-  lessonId: string;
-  scenes: Scene[];
-  currentScene: string;
-}) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
-  // The reply being streamed right now, so a new question, a scene change or
-  // leaving the page can stop it.
-  const inFlight = useRef<AbortController | null>(null);
-
-  // Suggested questions follow the scene on screen; hide ones already asked.
-  const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.content));
-  const suggestions = (scenes.find((s) => s.id === currentScene)?.questions ?? []).filter((q) => !asked.has(q));
-  const waiting = busy && !msgs[msgs.length - 1]?.content;
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [msgs, busy]);
-
-  // A reply is about the scene it was asked on: stop it when the scene changes or the chat unmounts.
-  useEffect(() => () => inFlight.current?.abort(), [currentScene]);
-
-  async function send(text: string) {
-    const q = text.trim();
-    if (!q) return;
-    // Asking again mid-reply stops the old reply and keeps what had arrived.
-    inFlight.current?.abort();
-    const ctrl = new AbortController();
-    inFlight.current = ctrl;
-    const isCurrent = () => inFlight.current === ctrl;
-
-    const next: Msg[] = [...msgs.filter((m) => m.content), { role: "user", content: q }];
-    setMsgs([...next, { role: "assistant", content: "" }]);
-    setInput("");
-    setBusy(true);
-    setError(null);
-    let reply = "";
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lessonId, messages: next, currentScene, stream: true }),
-        signal: ctrl.signal,
-      });
-      // 429 comes from the firewall's per-visitor rate limit (10 a minute), which doesn't send our JSON.
-      if (res.status === 429) throw new Error("That's a lot of questions in a row. Wait a minute, then try again.");
-      if (!res.ok || !res.body) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error ?? "Request failed");
-      }
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        reply += value;
-        if (isCurrent()) setMsgs([...next, { role: "assistant", content: reply.trimStart() }]);
-      }
-      if (isCurrent()) setMsgs([...next, { role: "assistant", content: reply.trim() || "…" }]);
-    } catch (e) {
-      if (!isCurrent()) return; // replaced by a newer question; that one owns the chat now
-      if (ctrl.signal.aborted) {
-        // Scene changed or the chat closed. Keep a partial answer; if nothing came yet,
-        // take the question back so it can be asked on the new scene.
-        if (!reply.trim()) {
-          setMsgs(next.slice(0, -1));
-          setInput((cur) => cur || q);
-        }
-      } else {
-        // fetch and stream failures are TypeErrors with browser-specific text; our own errors carry the route's message.
-        setError(e instanceof TypeError || !(e instanceof Error) ? "Couldn't reach the guide. Try again." : e.message);
-        setMsgs(next.slice(0, -1));
-        setInput(q);
-      }
-    } finally {
-      if (isCurrent()) {
-        inFlight.current = null;
-        setBusy(false);
-      }
-    }
-  }
-
-  return (
-    <section className="flex h-[300px] shrink-0 flex-col border-t border-slate-800 bg-slate-900/40">
-      <div className="flex items-baseline justify-between gap-3 px-5 pt-3">
-        <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Explain further</p>
-        <p className="text-xs text-slate-500">Ask about this scene</p>
-      </div>
-
-      <div className="flex-1 space-y-3 overflow-y-auto px-5 py-2">
-        {msgs.map((m, n) =>
-          m.content ? (
-            <div
-              key={n}
-              className={
-                m.role === "user"
-                  ? "ml-8 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-950"
-                  : "mr-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-200"
-              }
-            >
-              {m.content}
-            </div>
-          ) : null,
-        )}
-        {waiting && <p className="animate-pulse text-sm text-slate-500">Thinking…</p>}
-        {error && <p className="text-sm text-red-400">{error}</p>}
-        {!busy && suggestions.length > 0 && (
-          <div className="space-y-1.5">
-            {msgs.length > 0 && <p className="pt-1 text-xs text-slate-500">You could also ask</p>}
-            {suggestions.map((s) => (
-              <button
-                key={s}
-                onClick={() => send(s)}
-                className="block w-full rounded-md px-3 py-1.5 text-left text-xs text-slate-300 ring-1 ring-slate-800 hover:bg-slate-900"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-        <div ref={endRef} />
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-        className="flex gap-2 border-t border-slate-800 px-4 py-3"
-      >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask a question…"
-          aria-label="Ask the guide a question"
-          className="flex-1 rounded-lg bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700 outline-none focus:ring-slate-400"
-        />
-        <button
-          disabled={!input.trim()}
-          className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-950 disabled:opacity-30"
-        >
-          Send
-        </button>
-      </form>
-    </section>
   );
 }

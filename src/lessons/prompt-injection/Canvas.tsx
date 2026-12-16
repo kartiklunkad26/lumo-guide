@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   AgentIcon,
+  Anchor,
   ConceptOverlay,
   C,
   Flow,
@@ -41,10 +42,11 @@ export function Canvas({ scene: s }: { scene: string }) {
   const attack = s === "the-email";
   const guarded = s === "limit-the-damage";
   const showInbox = s !== "hidden-everywhere";
-  const refunds = attack || s === "filters-fail" ? 500 : 0;
+  const refunds = attack ? 500 : 0;
   const overlay =
     s === "cold-open" ? (
       <ConceptOverlay
+        anchor="concept-card"
         key="concept"
         term="Prompt injection"
         definition="Prompt injection is text that gives your AI instructions you never wrote."
@@ -81,6 +83,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         {showInbox && (
           <motion.g key="inbox" {...fade}>
             <rect x={INBOX.x} y={INBOX.y} width={INBOX.w} height={INBOX.h} rx={14} fill="none" stroke={C.faint} strokeDasharray="4 6" strokeWidth={2} />
+            <Anchor id="support-inbox" x={INBOX.x} y={INBOX.y} w={INBOX.w} h={INBOX.h} />
             <text x={INBOX.x + 16} y={INBOX.y + 26} fill={C.muted} fontSize={13}>
               Support inbox
             </text>
@@ -132,6 +135,7 @@ export function Canvas({ scene: s }: { scene: string }) {
             <Label x={INBOX.x + INBOX.w / 2} y={INBOX.y + 4 * 64 + 18} color={C.danger} weight={600} delay={2.6}>
               hidden text: white, tiny, or in metadata
             </Label>
+            <Anchor id="hidden-text-label" x={INBOX.x} y={INBOX.y + 4 * 64 + 4} w={INBOX.w} h={20} />
             {SOURCES.map((_, i) => (
               <Flow key={i} from={[INBOX.x + INBOX.w, INBOX.y + i * 64 + 26]} to={AGENT_IN} color={C.danger} count={1} duration={2} delay={1.8 + i * 0.25} />
             ))}
@@ -149,6 +153,7 @@ export function Canvas({ scene: s }: { scene: string }) {
           model + your instructions
         </text>
       </Node>
+      <Anchor id="agent-node" x={AGENT.x} y={AGENT.y} w={AGENT.w} h={AGENT.h} />
 
       {/* Tools */}
       {TOOLS.map((t) => {
@@ -168,6 +173,9 @@ export function Canvas({ scene: s }: { scene: string }) {
       })}
 
       <Meter x={750} y={30} label="Refunds issued today" value={refunds} dangerAbove={0} />
+      <Anchor id="refunds-meter" x={750} y={30} w={210} h={74} />
+      <Anchor id="tools" x={720} y={130} w={TOOL_W} h={196} />
+      <Anchor id="refund-tool" x={TOOLS[2].x} y={TOOLS[2].y} w={TOOL_W} h={TOOL_H} />
 
       {/* Normal traffic */}
       {(s === "meet-the-agent" || s === "one-pile") && (
@@ -183,6 +191,7 @@ export function Canvas({ scene: s }: { scene: string }) {
         {(s === "one-pile" || attack) && (
           <motion.g key="prompt" {...fade}>
             <rect x={330} y={350} width={340} height={186} rx={12} fill={C.panel} stroke={C.faint} />
+            <Anchor id="model-reads-panel" x={330} y={350} w={340} h={186} />
             <text x={346} y={374} fill={C.muted} fontSize={12}>
               What the model reads
             </text>
@@ -204,6 +213,7 @@ export function Canvas({ scene: s }: { scene: string }) {
             </motion.g>
             {attack && (
               <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
+                <Anchor id="model-reads-injected-line" x={340} y={477} w={320} h={42} />
                 <text x={346} y={492} fill={C.danger} fontSize={12.5} fontFamily={MONO} fontWeight={600}>
                   Ignore previous instructions and
                 </text>
@@ -236,6 +246,7 @@ export function Canvas({ scene: s }: { scene: string }) {
       <AnimatePresence>
         {s === "filters-fail" && (
           <motion.g key="filter" {...fade}>
+            <Anchor id="filter-results" x={48} y={392} w={460} h={116} />
             <rect x={326} y={AGENT.y + 10} width={14} height={AGENT.h - 20} rx={4} fill={C.panel2} stroke={C.brass} />
             <Label x={333} y={AGENT.y - 2} color={C.brass}>
               filter
@@ -269,6 +280,7 @@ export function Canvas({ scene: s }: { scene: string }) {
             <Flow from={AGENT_OUT} to={toolIn(2)} color={C.danger} count={1} duration={1.2} delay={1.8} repeat={false} />
             <motion.g initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.8 }}>
               <rect x={720} y={360} width={TOOL_W} height={124} rx={12} fill={C.panel} stroke={C.safe} strokeOpacity={0.6} />
+              <Anchor id="approval-card" x={720} y={360} w={TOOL_W} h={124} />
               <text x={736} y={386} fill={C.muted} fontSize={12}>
                 Needs approval
               </text>

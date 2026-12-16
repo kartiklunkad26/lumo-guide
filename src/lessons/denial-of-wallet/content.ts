@@ -20,6 +20,8 @@ const scenes: Scene[] = [
     title: "Denial of wallet",
     line: "Denial of wallet means hurting you through your bill instead of breaking in. AI is billed per use, so anyone who can make your agent work can make you pay. For your store, that can mean an AI bill of $40 a week becoming $8,420.",
     callout: "OWASP lists it under LLM10, Unbounded Consumption.",
+    note: "[Denial of wallet](term:denial-of-wallet) is running up your usage-based bill on purpose. Nobody has to break in.",
+    more: "AI is billed per use, so anyone who can make your agent work can make you pay. For your store, a $40-a-week AI bill becomes $8,420. OWASP lists it under LLM10, Unbounded Consumption.",
     about: "Concept: denial of wallet means running up someone's usage-based bill on purpose; no breach or stolen key needed. OWASP lists it under LLM10:2025 Unbounded Consumption. Example: the store's AI bill jumps from about $40 a week to $8,420.",
     questions: [
       "What is Unbounded Consumption in the OWASP list?",
@@ -34,6 +36,10 @@ const scenes: Scene[] = [
     title: "Two doors to your agent",
     line: "Customers reach your support agent two ways: the chat on your site, and an MCP server you publish so their own AI assistants can check on orders.",
     callout: "Both doors are open to anyone who finds them.",
+    note: "Customers reach your support agent two ways: the chat on your site, and your [MCP server](term:mcp-server).",
+    more: "You publish the MCP server so customers' own AI assistants can check on orders. Behind the chat box is an [endpoint](term:endpoint) anyone can call directly. Both doors are open to anyone who finds them.",
+    anchor: "doors",
+    placement: "right",
     about: "The setup: visitors use the support chat on the store's site; customers' AI assistants connect to the store's MCP server. Both lead to the support agent, which calls an AI model billed per token.",
     questions: [
       "What's an MCP server?",
@@ -48,6 +54,10 @@ const scenes: Scene[] = [
     title: "Every answer costs money",
     line: "Each question becomes one or more model calls, billed by the token. An agent that plans and looks things up can call the model several times for one question.",
     callout: "Agents multiply cost: one question, many model calls.",
+    note: "Every question becomes one or more model calls, billed by the [token](term:ai-token). Agents can make several per question.",
+    more: "An agent that plans and looks things up calls the model again for each step. Each call costs a fraction of a cent, and agents multiply it: one question, many calls.",
+    anchor: "calls-per-question",
+    placement: "left",
     about: "Cost model: one customer question fans out into several model calls; each is billed per token, fractions of a cent each.",
     questions: [
       "How much does one question cost?",
@@ -62,6 +72,10 @@ const scenes: Scene[] = [
     title: "Scripts don't use your chat box",
     line: "A script skips the chat box and calls the same address it uses behind the scenes, thousands of times an hour. Others connect to your MCP server pretending to be a customer's assistant.",
     callout: "No key was stolen. Your open doors are the access.",
+    note: "Scripts skip the chat box and call its endpoint directly, thousands of times an hour, on your bill.",
+    more: "Others connect to your MCP server pretending to be a customer's assistant. No key was stolen: your open doors are the access. That's [denial of wallet](term:denial-of-wallet).",
+    anchor: "scripts",
+    placement: "bottom",
     about: "The attack: scripts flood both doors (the chat's backend address and the MCP server), using the support agent as free AI; the bill meter accelerates.",
     questions: [
       "Why would someone use my agent instead of their own?",
@@ -76,6 +90,10 @@ const scenes: Scene[] = [
     title: "Loops that never stop",
     line: "Real customers can run up the bill too, with no attacker at all. A confusing question sends the agent round and round, calling the model again and again until something stops it.",
     callout: "Nobody meant this, so it isn't denial of wallet. Same bill, same fixes.",
+    note: "A confusing question can send your agent round in circles, calling the model again until something stops it.",
+    more: "Real customers can run up the bill with no attacker at all. Nobody meant it, so it isn't denial of wallet, but it's the same cost problem, under OWASP's broader LLM10, with the same fixes.",
+    anchor: "loop-counter",
+    placement: "bottom",
     about: "Runaway agent loop: one customer question makes the agent call the model dozens of times; nothing caps the steps. Not denial of wallet (no intent), but the same cost problem; OWASP's broader LLM10 Unbounded Consumption covers it.",
     questions: [
       "Why do agents get stuck in loops?",
@@ -90,6 +108,10 @@ const scenes: Scene[] = [
     title: "A lock for each door",
     line: "The chat gets a bot check and a per-visitor rate limit. The MCP server is called by software, not browsers, so it needs real sign-in and a limit per client. Step caps stop loops, and a budget caps the worst case.",
     callout: "A bot check only works where there's a browser. Your MCP server needs sign-in.",
+    note: "Each door needs its own lock: [bot protection](term:bot-protection) for the browser chat, sign-in for your MCP server.",
+    more: "Bot checks run in a browser, and MCP clients are software, so the MCP server needs [OAuth](term:oauth) sign-in and per-client limits. The chat also gets a per-visitor [rate limit](term:rate-limiting). A [step limit](term:step-limit) stops loops, and a [spend budget](term:spend-budget) caps the worst case.",
+    anchor: "mcp-door-lock",
+    placement: "right",
     about: "The fix: chat door gets bot protection and a rate limit; MCP door gets OAuth sign-in and per-client limits; the agent gets a step limit; the model a spend budget. Scripts are turned away at both doors.",
     questions: [
       "Why doesn't a bot check work for MCP?",
@@ -103,6 +125,8 @@ const scenes: Scene[] = [
     act: "Do it",
     title: "This site does it too",
     line: "The guide you're chatting with runs behind the same layers for its one door: a bot check, a limit of 10 chat requests a minute per visitor, capped answer length, a $25 monthly budget and a $1 daily cap.",
+    note: "The chat you're using sits behind the same layers: bot protection, rate limits, capped answers and budgets.",
+    more: "Vercel BotID in front, 10 chat requests a minute per visitor, replies capped at 600 tokens, and an AI Gateway budget of $25 a month with a $1 daily cap. Start with whichever layer your app is missing.",
     about: "Worked example: lumo.guide's own chat uses Vercel BotID in front, a rate limit of 10 chat requests per minute per IP, replies capped at 600 tokens, an AI Gateway budget of $25 a month, and a $1-a-day cap.",
     questions: [
       "How do I add these to my own app?",

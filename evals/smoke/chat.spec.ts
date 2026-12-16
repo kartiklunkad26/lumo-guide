@@ -34,16 +34,31 @@ for (const lesson of SHIPPING) {
     const mid = Math.floor(lesson.scenes.length / 2);
     const scene = lesson.scenes[mid];
     await page.goto(`/lessons/${lesson.id}?scene=${scene.id}`);
+    const mobile = info.project.name.startsWith("mobile");
+    const tap = (l: Locator) => (mobile ? l.tap() : l.click());
     const dot = visible(page.getByRole("button", { name: `Go to scene: ${scene.title}`, exact: true }));
-    await expect(page.locator("h2")).toHaveText(scene.title);
+    const h2 = visible(page.locator("h2"));
+    await expect(h2).toHaveText(scene.title);
     await expect(dot).toHaveAttribute("aria-current", "step");
+    const url = page.url();
 
-    const q = page.getByRole("button", { name: scene.questions[0], exact: true });
-    if (info.project.name.startsWith("mobile")) await q.tap();
-    else await q.click();
-    await expect(page.getByText(MOCK_REPLY), "9. mocked reply shown").toBeVisible();
-    await expect(page.locator("h2"), "9. scene unchanged").toHaveText(scene.title);
+    // The chat is behind the "Ask about this scene" tab (desktop) or bottom bar (mobile).
+    await tap(visible(page.getByRole("button", { name: "Ask about this scene", exact: true })));
+    const panel = page.locator("#scene-chat");
+    await expect(panel, "9. chat opens").toBeVisible();
+
+    await tap(panel.getByRole("button", { name: scene.questions[0], exact: true }));
+    await expect(panel.getByText(MOCK_REPLY), "9. mocked reply shown").toBeVisible();
+    await expect(h2, "9. scene unchanged").toHaveText(scene.title);
     await expect(dot, "9. scene dot unchanged").toHaveAttribute("aria-current", "step");
+    expect(page.url(), "9. URL unchanged").toBe(url);
+
+    // Closing keeps the scene; reopening keeps the answer.
+    await tap(panel.getByRole("button", { name: "Close chat" }));
+    await expect(panel, "9. chat closes").toBeHidden();
+    await expect(h2, "9. scene unchanged after close").toHaveText(scene.title);
+    await tap(visible(page.getByRole("button", { name: "Ask about this scene", exact: true })));
+    await expect(panel.getByText(MOCK_REPLY), "9. history kept on reopen").toBeVisible();
 
     expect(chat.mocked, "9. exactly one chat request").toBe(1);
     expect(chat.seen, "every chat request was mocked").toBe(chat.mocked);
