@@ -6,16 +6,16 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 
 export const C = {
-  ink: "#e2e8f0",
-  muted: "#94a3b8",
-  faint: "#334155",
-  panel: "#0f172a",
-  panel2: "#1e293b",
-  brass: "#f5b942",
-  danger: "#f87171",
-  safe: "#34d399",
-  blue: "#60a5fa",
-  violet: "#a78bfa",
+  ink: "#1a2527",
+  muted: "#415b55",
+  faint: "#809e92",
+  panel: "#fcfcf4",
+  panel2: "#d7e6dd",
+  brass: "#925508",
+  danger: "#b52e29",
+  safe: "#08654c",
+  blue: "#225f96",
+  violet: "#704199",
 };
 
 export const MONO = "var(--font-geist-mono)";
@@ -47,7 +47,7 @@ export function Stage({
   children: ReactNode;
 }) {
   return (
-    <div className="relative w-full aspect-[1000/560] overflow-hidden rounded-2xl bg-slate-950 ring-1 ring-slate-800">
+    <div className="relative grid w-full grid-cols-1 before:col-start-1 before:row-start-1 before:aspect-[1000/560] before:w-full before:self-start overflow-hidden rounded-2xl bg-[#e6efe7] ring-1 ring-(--lumo-faint)">
       <motion.svg
         viewBox="0 0 1000 560"
         className="absolute inset-0 h-full w-full"
@@ -337,21 +337,21 @@ type AlertProps = { meta: string; title: string; body: ReactNode; foot?: string;
 
 export function AlertOverlay({ meta, title, body, foot, anchor }: AlertProps) {
   return (
-    <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center">
+    <motion.div {...overlayMotion} className="relative col-start-1 row-start-1 min-w-0 grid place-items-center">
       <motion.div
         initial={{ scale: 0.9 }}
         animate={{ scale: [0.9, 1.03, 1] }}
         transition={{ duration: 0.6, delay: 0.3 }}
         data-anchor={anchor}
-        className="w-[min(440px,82%)] rounded-3xl bg-slate-900/95 p-5 shadow-2xl ring-1 ring-red-400/50"
+        className="w-[min(440px,82%)] rounded-xl bg-(--lumo-panel) p-5 shadow-[6px_7px_0_#c0d2c7] ring-1 ring-red-400/50"
       >
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <span className="inline-block h-2 w-2 rounded-full bg-red-400" />
+        <div className="flex items-center gap-2 text-xs text-(--lumo-muted)">
+          <span className="inline-block h-2 w-2 rounded-full bg-(--lumo-danger)" />
           {meta}
         </div>
-        <p className="mt-2 text-lg font-semibold text-slate-100">{title}</p>
-        <p className="mt-1 text-slate-300">{body}</p>
-        {foot && <p className="mt-1 text-sm text-slate-500">{foot}</p>}
+        <p className="mt-2 text-lg font-semibold text-(--lumo-ink)">{title}</p>
+        <p className="mt-1 text-(--lumo-body)">{body}</p>
+        {foot && <p className="mt-1 text-sm text-(--lumo-muted)">{foot}</p>}
       </motion.div>
     </motion.div>
   );
@@ -381,33 +381,33 @@ export function ConceptOverlay({
   return (
     <motion.div
       {...overlayMotion}
-      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-2 sm:gap-4 sm:p-6"
+      className="relative col-start-1 row-start-1 min-w-0 flex flex-col items-center justify-center gap-1.5 p-2 sm:gap-4 sm:p-6"
     >
-      <div data-anchor={anchor} className="w-full max-w-xl rounded-2xl bg-slate-900/95 px-3 py-1.5 shadow-2xl ring-1 ring-slate-700 sm:px-5 sm:py-4">
+      <div data-anchor={anchor} className="w-full max-w-xl rounded-2xl bg-(--lumo-panel) px-3 py-1.5 shadow-[6px_7px_0_#c0d2c7] ring-1 ring-[#a8b8a9] sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <p className="text-base font-semibold text-slate-100 sm:text-2xl">{term}</p>
-          <span className="rounded-full bg-amber-300/10 px-2 py-0.5 text-[10px] font-medium text-amber-200 ring-1 ring-amber-300/30 sm:text-xs">
+          <p className="text-base font-semibold text-(--lumo-ink) sm:text-2xl tracking-tight">{term}</p>
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-900 ring-1 ring-amber-300/30 sm:text-xs">
             {tag}
           </span>
         </div>
-        <p className="mt-1.5 hidden text-base leading-snug text-slate-300 sm:block">{definition}</p>
+        <p className="mt-1.5 hidden text-base leading-snug text-(--lumo-body) sm:block">{definition}</p>
       </div>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.5, duration: 0.5 }}
-        className="w-full max-w-md rounded-2xl bg-slate-900/95 px-3 py-1.5 shadow-2xl ring-1 ring-red-400/50 sm:rounded-3xl sm:p-5"
+        className="w-full max-w-md rounded-2xl bg-(--lumo-panel) px-3 py-1.5 shadow-[6px_7px_0_#c0d2c7] ring-1 ring-red-400/50 sm:rounded-xl sm:p-5"
       >
-        <div className="flex items-center gap-2 text-[10px] text-slate-400 sm:text-xs">
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-semibold uppercase tracking-wider text-slate-300">
+        <div className="flex items-center gap-2 text-[10px] text-(--lumo-muted) sm:text-xs">
+          <span className="rounded bg-(--lumo-panel-2) px-1.5 py-0.5 font-semibold uppercase tracking-wider text-(--lumo-body)">
             {exampleLabel}
           </span>
-          <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-red-400" />
+          <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-(--lumo-danger)" />
           <span className="truncate">{example.meta}</span>
         </div>
-        <p className="mt-1 text-sm font-semibold text-slate-100 sm:mt-2 sm:text-lg">{example.title}</p>
-        <p className="text-xs text-slate-300 sm:mt-1 sm:text-base">{example.body}</p>
-        {example.foot && <p className="mt-0.5 text-[11px] text-slate-500 sm:mt-1 sm:text-sm">{example.foot}</p>}
+        <p className="mt-1 text-sm font-semibold text-(--lumo-ink) sm:mt-2 sm:text-lg">{example.title}</p>
+        <p className="text-xs text-(--lumo-body) sm:mt-1 sm:text-base">{example.body}</p>
+        {example.foot && <p className="mt-0.5 text-[11px] text-(--lumo-muted) sm:mt-1 sm:text-sm">{example.foot}</p>}
       </motion.div>
     </motion.div>
   );
@@ -415,7 +415,7 @@ export function ConceptOverlay({
 
 export function StepsOverlay({ steps }: { steps: [string, string][] }) {
   return (
-    <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center p-4 sm:p-6">
+    <motion.div {...overlayMotion} className="relative col-start-1 row-start-1 min-w-0 grid place-items-center p-4 sm:p-6">
       <ol className="w-full max-w-2xl space-y-2 sm:space-y-3">
         {steps.map(([title, body], i) => (
           <motion.li
@@ -423,14 +423,14 @@ export function StepsOverlay({ steps }: { steps: [string, string][] }) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 + i * 0.3 }}
-            className="flex gap-3 rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800 sm:gap-4 sm:p-4"
+            className="flex gap-3 rounded-xl bg-(--lumo-panel) p-3 ring-1 ring-(--lumo-faint) sm:gap-4 sm:p-4"
           >
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-sm font-semibold text-emerald-300">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-sm font-semibold text-(--lumo-safe)">
               {i + 1}
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-100 sm:text-base">{title}</p>
-              <p className="text-xs text-slate-400 sm:text-sm">{body}</p>
+              <p className="text-sm font-semibold text-(--lumo-ink) sm:text-base">{title}</p>
+              <p className="text-xs text-(--lumo-muted) sm:text-sm">{body}</p>
             </div>
           </motion.li>
         ))}
@@ -441,12 +441,12 @@ export function StepsOverlay({ steps }: { steps: [string, string][] }) {
 
 export function TableOverlay({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center p-4 sm:p-6">
-      <table className="w-full max-w-3xl text-left text-xs sm:text-sm">
+    <motion.div {...overlayMotion} className="relative col-start-1 row-start-1 min-w-0 grid place-items-center p-4 sm:p-6">
+      <table className="w-full max-w-3xl [overflow-wrap:anywhere] text-left text-xs sm:text-sm">
         <thead>
-          <tr className="text-slate-400">
+          <tr className="text-(--lumo-muted)">
             {head.map((h, i) => (
-              <th key={h || i} className={`py-2 pr-4 font-semibold ${i === 0 ? "text-slate-400" : i === head.length - 1 ? "text-emerald-300" : "text-amber-300"}`}>
+              <th key={h || i} className={`py-2 pr-4 font-semibold ${i === 0 ? "text-(--lumo-muted)" : i === head.length - 1 ? "text-(--lumo-safe)" : "text-amber-900"}`}>
                 {h}
               </th>
             ))}
@@ -459,10 +459,10 @@ export function TableOverlay({ head, rows }: { head: string[]; rows: string[][] 
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 + i * 0.2 }}
-              className="border-t border-slate-800"
+              className="border-t border-(--lumo-faint)"
             >
               {r.map((c, j) => (
-                <td key={j} className={`py-2.5 pr-4 ${j === 0 ? "text-slate-300" : "text-slate-200"}`}>
+                <td key={j} className={`py-2.5 pr-4 ${j === 0 ? "text-(--lumo-body)" : "text-(--lumo-ink)"}`}>
                   {c}
                 </td>
               ))}

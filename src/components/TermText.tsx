@@ -54,7 +54,7 @@ function TermButton({ id, label, k, state }: { id: TermId; label: string; k: str
         aria-controls={popId}
         onClick={() => state.setOpen(open ? null : k)}
         // Inline-looking text with a 44px-tall hit area.
-        className="-my-3 inline cursor-pointer py-3 text-inherit underline decoration-(--lumo-brass) decoration-dotted decoration-2 underline-offset-[5px] hover:text-(--lumo-ink) focus-visible:rounded focus-visible:outline-2 focus-visible:outline-(--lumo-brass)"
+        className="-my-3 inline cursor-pointer py-3 text-inherit underline decoration-(--lumo-accent) decoration-dotted decoration-2 underline-offset-[5px] hover:text-(--lumo-ink) focus-visible:rounded focus-visible:outline-2 focus-visible:outline-(--lumo-accent)"
       >
         {label}
       </button>
@@ -129,9 +129,9 @@ function Popover({
       id={id}
       data-term-popover
       style={{ position: "fixed", left: pos?.left ?? 0, top: pos?.top ?? 0, width: pos?.width, visibility: pos ? "visible" : "hidden" }}
-      className="z-[60] max-w-[calc(100vw-16px)] rounded-[10px] border border-(--lumo-faint) bg-(--lumo-panel-2) px-3.5 py-3 text-left shadow-[0_10px_30px_rgba(0,0,0,.5)] lg:max-w-[280px]"
+      className="z-[60] max-w-[calc(100vw-16px)] rounded-[10px] border border-(--lumo-faint) bg-(--lumo-panel) px-3.5 py-3 text-left shadow-[0_10px_30px_rgba(28,65,63,.16)] lg:max-w-[280px]"
     >
-      <span className="block text-xs font-semibold text-(--lumo-brass)">{GLOSSARY[term].term}</span>
+      <span className="block text-xs font-semibold text-(--lumo-accent)">{GLOSSARY[term].term}</span>
       <span className="mt-1 block text-sm leading-snug text-(--lumo-ink)">{GLOSSARY[term].definition}</span>
     </div>,
     document.body,

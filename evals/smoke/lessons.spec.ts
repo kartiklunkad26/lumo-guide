@@ -216,6 +216,34 @@ for (const [index, lesson] of SHIPPING.entries()) {
       expect(errors, "no page errors").toEqual([]);
     });
 
+    test("docked scenes keep the full overlay visible", async ({ page }, info) => {
+      await page.setViewportSize(info.project.name === "mobile"
+        ? { width: 360, height: 740 }
+        : { width: 1280, height: 720 });
+      for (const id of ["cold-open", "side-by-side", "how-to"]) {
+        if (!lesson.scenes.some((scene) => scene.id === id)) continue;
+        await page.goto(`/lessons/${lesson.id}?scene=${id}`);
+        const frame = diagram(page, id).locator("..");
+        const overlay = frame.locator(":scope > div");
+        await expect(overlay).toHaveCSS("opacity", "1");
+        await expect.poll(() => frame.evaluate((el) => {
+          const bounds = el.getBoundingClientRect();
+          return [...el.querySelectorAll("p, li, table")].every((item) => {
+            if (!item.getClientRects().length) return true; // Desktop-only definition on the concept card.
+            const box = item.getBoundingClientRect();
+            return box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1 &&
+              box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
+          }) && document.documentElement.scrollWidth <= window.innerWidth;
+        })).toBe(true);
+        if (id === "cold-open") {
+          const before = await frame.boundingBox();
+          await page.getByRole("button", { name: "Read more" }).click();
+          await expect(page.getByRole("button", { name: "Show less" })).toBeVisible();
+          expect((await frame.boundingBox())?.width).toEqual(before?.width);
+        }
+      }
+    });
+
     test("7-8: resume and deep link", async ({ page }) => {
       const errors = collectErrors(page);
       const chat = await guardChat(page);

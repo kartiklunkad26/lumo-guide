@@ -10,7 +10,7 @@ const PANEL_ID = "scene-chat";
 
 function ChatIcon({ className = "" }: { className?: string }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lumo-brass)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lumo-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d="M4 5h16v11H9l-5 4z" />
     </svg>
   );
@@ -82,7 +82,7 @@ export function SceneChat({
       </button>
 
       {/* Phone trigger: a sticky bottom bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 h-[72px] border-t border-(--lumo-panel-2) bg-(--lumo-bg) px-4 py-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 h-[72px] border-t border-(--lumo-faint) bg-(--lumo-bg) px-4 py-3 lg:hidden">
         <button
           ref={barRef}
           type="button"
@@ -108,7 +108,7 @@ export function SceneChat({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-[rgba(2,6,23,.7)]"
+            className="fixed inset-0 z-40 bg-[rgba(26,37,39,.38)]"
           />
         )}
       </AnimatePresence>
@@ -122,10 +122,10 @@ export function SceneChat({
         initial={false}
         animate={open ? { x: 0, y: 0 } : desktop ? { x: 400, y: 0 } : { x: 0, y: "100%" }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="fixed inset-x-0 bottom-0 z-50 flex h-[75dvh] flex-col rounded-t-[18px] border-t border-(--lumo-faint) bg-(--lumo-bg) lg:inset-x-auto lg:top-16 lg:right-0 lg:z-40 lg:h-auto lg:w-[400px] lg:rounded-none lg:border-t-0 lg:border-l lg:border-l-(--lumo-panel-2) lg:shadow-[-20px_0_40px_rgba(0,0,0,.45)]"
+        className="fixed inset-x-0 bottom-0 z-50 flex h-[75dvh] flex-col rounded-t-[18px] border-t border-(--lumo-faint) bg-(--lumo-bg) lg:inset-x-auto lg:top-16 lg:right-0 lg:z-40 lg:h-auto lg:w-[400px] lg:rounded-none lg:border-t-0 lg:border-l lg:border-l-(--lumo-panel-2) lg:shadow-[-20px_0_40px_rgba(28,65,63,.14)]"
       >
         <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 rounded-sm bg-(--lumo-faint) lg:hidden" />
-        <div className="flex items-center justify-between border-b border-(--lumo-panel-2) py-2.5 pr-3 pl-5">
+        <div className="flex items-center justify-between border-b border-(--lumo-faint) py-2.5 pr-3 pl-5">
           <span className="flex items-center gap-2 text-base font-semibold text-(--lumo-ink)">
             <ChatIcon />
             Ask about this scene
@@ -288,7 +288,7 @@ function Chat({
           e.preventDefault();
           send(input);
         }}
-        className="flex gap-2 border-t border-(--lumo-panel-2) px-4 py-3"
+        className="flex gap-2 border-t border-(--lumo-faint) px-4 py-3"
       >
         <input
           ref={inputRef}
@@ -301,7 +301,7 @@ function Chat({
         <button
           aria-label="Send"
           disabled={!input.trim()}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-(--lumo-brass) text-(--lumo-bg) disabled:opacity-30"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-(--lumo-accent) text-white disabled:opacity-30"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />

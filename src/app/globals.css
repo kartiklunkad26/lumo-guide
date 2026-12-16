@@ -5,11 +5,19 @@
   --foreground: #171717;
 }
 
-/* lumo design tokens (brand-approved; match kit.tsx `C`). Dark only for now. */
+/* Shared paper, mint and evergreen surfaces for the journey and lesson player. */
 :root {
-  --lumo-bg:#020617; --lumo-panel:#0f172a; --lumo-panel-2:#1e293b;
-  --lumo-ink:#e2e8f0; --lumo-body:#cbd5e1; --lumo-muted:#94a3b8; --lumo-faint:#334155;
-  --lumo-brass:#f5b942; --lumo-brass-dim:#8a6d2e; --lumo-danger:#f87171; --lumo-safe:#34d399;
+  --lumo-bg: #f6f6ee;
+  --lumo-panel: #fcfcf4;
+  --lumo-panel-2: #d7e6dd;
+  --lumo-ink: #1a2527;
+  --lumo-body: #334155;
+  --lumo-muted: #475569;
+  --lumo-faint: #b6c6bb;
+  --lumo-accent: #1c413f;
+  --lumo-progress: #64867b;
+  --lumo-danger: #b52e29;
+  --lumo-safe: #08654c;
 }
 
 @theme inline {
@@ -34,10 +42,10 @@ body {
 
 /* Callout anchor dot: brass ring pulse. A static ring with reduced motion. */
 @keyframes lumo-ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lumo-brass) 50%, transparent); }
-  100% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--lumo-brass) 0%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lumo-accent) 50%, transparent); }
+  100% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--lumo-accent) 0%, transparent); }
 }
 .lumo-pulse { animation: lumo-ring 2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .lumo-pulse { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--lumo-brass) 35%, transparent); }
+  .lumo-pulse { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--lumo-accent) 35%, transparent); }
 }

@@ -97,32 +97,14 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
   }, [floatable, scene.id, expanded]);
   const cardH = heights.now;
 
-  // The stage's width without a docked card under it. Float vs dock is decided at this size, because
-  // docking shrinks the stage, and a shrunken stage would keep the card docked.
-  const columnRef = useRef<HTMLDivElement>(null);
-  const [fullW, setFullW] = useState(0);
-  useLayoutEffect(() => {
-    const el = columnRef.current;
-    if (!el) return;
-    const measure = () => setFullW(Math.min(el.clientWidth, 1400, ((window.innerHeight - 192) * 1000) / 560));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
   const cardW = cardWidth(stageW);
-  const placeAt = (h: number, keep?: Side, w = stageW) =>
-    rect && w > 0
+  const placeAt = (h: number, keep?: Side) =>
+    anchorPx && stageW > 0
       ? place({
-          stageW: w,
-          stageH: w * 0.56,
-          anchor: { x: (rect.x * w) / 1000, y: (rect.y * w) / 1000, w: (rect.w * w) / 1000, h: (rect.h * w) / 1000 },
-          cardW: cardWidth(w),
+          stageW,
+          stageH: stageW * 0.56,
+          anchor: anchorPx,
+          cardW,
           cardH: h,
           prefer: scene.placement && scene.placement !== "dock" ? scene.placement : undefined,
           keep,
@@ -132,27 +114,12 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
   // The side is chosen with the card collapsed. Read more then keeps that side (clamped, scrolling
   // inside) instead of jumping to the docked card below the stage.
   const collapsedKnown = floatable && heights.scene === scene.id && heights.collapsed > 0;
-  const atFull = collapsedKnown ? placeAt(heights.collapsed, undefined, fullW || stageW) : null;
-  // While the stage is still shrunk from a docked scene, hold the full-size side until it grows back.
-  const base = atFull ? (placeAt(heights.collapsed) ?? placeAt(heights.collapsed, atFull.side)) : null;
+  const base = collapsedKnown ? placeAt(heights.collapsed) : null;
   const placed = base && expanded ? placeAt(cardH, base.side) : base;
   const floating = !!placed;
   const measuring = floatable && (heights.scene !== scene.id || heights.collapsed === 0);
   const docked = !floating && !measuring;
 
-  // Desktop docked card: shrink the stage by the card's height so Next stays on screen.
-  const dockRef = useRef<HTMLDivElement>(null);
-  const [dockH, setDockH] = useState(0);
-  useLayoutEffect(() => {
-    const el = dockRef.current;
-    if (!docked || !el) return;
-    const measure = () => setDockH(el.offsetHeight);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [docked, scene.id]);
-  const dockBudget = desktop && docked ? dockH + 16 : 0;
   const pointingAt =
     anchorPx && scene.anchor ? (scene.pointingAt ?? ANCHOR_LABELS[lesson.id]?.[scene.anchor] ?? null) : null;
 
@@ -168,11 +135,11 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-(--lumo-bg) pb-[72px] text-(--lumo-ink) lg:pb-0">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-(--lumo-panel-2) px-4 lg:h-16 lg:px-6">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-(--lumo-faint) px-4 lg:h-16 lg:px-6">
           <div className="flex min-w-0 items-center gap-2 text-sm text-(--lumo-muted)">
             <Link href="/" className="flex shrink-0 items-center gap-2 hover:text-(--lumo-ink)">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-(--lumo-brass)" />
-              <span className="sr-only lg:not-sr-only">lumo.guide</span>
+              <span aria-hidden="true" className="h-4 w-4 rounded-full bg-amber-400" />
+              <span className="sr-only text-xl font-semibold tracking-tight text-(--lumo-ink) lg:not-sr-only">lumo.guide</span>
             </Link>
             {journey && (
               <>
@@ -183,7 +150,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
               </>
             )}
             <span aria-hidden="true" className="hidden lg:inline">/</span>
-            <h1 className="truncate text-[15px] font-semibold text-(--lumo-ink) lg:text-sm lg:font-normal">{lesson.title}</h1>
+            <h1 className="truncate text-[15px] font-semibold text-(--lumo-ink) lg:text-sm lg:font-medium">{lesson.title}</h1>
           </div>
           <p className="shrink-0 text-sm text-(--lumo-muted)">
             <span className="lg:hidden">
@@ -200,25 +167,28 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
         </p>
 
         <main className="flex flex-col items-center px-2 pt-2 lg:flex-1 lg:justify-center lg:px-12 lg:py-7">
-          <div
-            ref={columnRef}
-            className="flex w-full max-w-[720px] flex-col items-center gap-3 lg:max-w-none"
-            style={{ "--dock": `${dockBudget}px` } as React.CSSProperties}
-          >
+          <div className="flex w-full max-w-[720px] flex-col items-center gap-3 lg:max-w-none">
             {resumeAt !== null && (
               <div className="flex w-full items-center justify-between gap-3 rounded-lg bg-(--lumo-panel) px-3 py-1.5 text-sm ring-1 ring-(--lumo-faint)">
                 <span className="text-(--lumo-muted)">You stopped at “{scenes[resumeAt].title}”.</span>
                 <button
                   type="button"
                   onClick={() => go(resumeAt)}
-                  className="min-h-9 shrink-0 font-medium text-(--lumo-brass) hover:underline"
+                  className="min-h-9 shrink-0 font-medium text-(--lumo-accent) hover:underline"
                 >
                   Continue →
                 </button>
               </div>
             )}
 
-            <div className="relative w-full lg:w-[min(100%,1400px,(100dvh-192px-var(--dock))*1000/560)]">
+            {/* Keep the diagram stable when Read more changes the height of the note. */}
+            <div
+              className={`relative w-full ${
+                floatable
+                  ? "lg:max-w-[clamp(480px,(100dvh-192px)*1000/560,1400px)]"
+                  : "lg:max-w-[clamp(720px,(100dvh-380px)*1000/560,960px)]"
+              }`}
+            >
               <div ref={stageRef} className="relative">
                 <Canvas scene={scene.id} />
               </div>
@@ -242,7 +212,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
             </div>
 
             {docked && (
-              <div ref={dockRef} className="flex w-full justify-center lg:w-[min(720px,100%)]">
+              <div className="flex w-full justify-center lg:w-[min(720px,100%)]">
                 <CalloutCard key={scene.id} variant="dock" pointingAt={pointingAt} {...cardProps} />
               </div>
             )}
@@ -251,13 +221,13 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
 
         <nav
           aria-label="Scenes"
-          className="flex shrink-0 items-center justify-between gap-2 px-4 py-4 lg:sticky lg:bottom-0 lg:z-20 lg:h-[72px] lg:bg-(--lumo-bg) lg:justify-center lg:gap-10 lg:border-t lg:border-(--lumo-panel-2) lg:py-0"
+          className="flex shrink-0 items-center justify-between gap-2 px-2 py-4 max-[380px]:flex-wrap max-[380px]:[&>div]:order-first max-[380px]:[&>div]:w-full max-[380px]:[&>div]:justify-center sm:px-4 lg:sticky lg:bottom-0 lg:z-20 lg:h-[72px] lg:bg-(--lumo-bg) lg:justify-center lg:gap-10 lg:border-t lg:border-(--lumo-faint) lg:py-0"
         >
           <button
             type="button"
             onClick={() => go(i - 1)}
             disabled={i === 0}
-            className="h-11 min-w-[88px] rounded-lg px-3 whitespace-nowrap lg:px-4 text-(--lumo-ink) ring-1 ring-(--lumo-faint) hover:bg-(--lumo-panel) disabled:opacity-30 lg:min-w-28"
+            className="h-11 min-w-[88px] rounded-lg px-3 whitespace-nowrap lg:px-4 text-(--lumo-ink) ring-1 ring-(--lumo-faint) hover:bg-(--lumo-panel-2) disabled:opacity-30 lg:min-w-28"
           >
             ← Back
           </button>
@@ -274,8 +244,8 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
                 <span
                   className={`block rounded-full transition-all ${
                     n === i
-                      ? "h-1.5 w-[18px] bg-(--lumo-brass) lg:h-2 lg:w-[22px]"
-                      : `h-1.5 w-1.5 lg:h-2 lg:w-2 ${n < i ? "bg-(--lumo-brass-dim)" : "bg-(--lumo-faint)"} group-hover:bg-(--lumo-muted)`
+                      ? "h-1.5 w-[18px] bg-(--lumo-accent) lg:h-2 lg:w-[22px]"
+                      : `h-1.5 w-1.5 lg:h-2 lg:w-2 ${n < i ? "bg-(--lumo-progress)" : "bg-(--lumo-faint)"} group-hover:bg-(--lumo-muted)`
                   }`}
                 />
               </button>
@@ -285,7 +255,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
             <button
               type="button"
               onClick={() => go(i + 1)}
-              className="h-11 min-w-[88px] rounded-lg bg-(--lumo-brass) px-3 font-medium whitespace-nowrap lg:px-4 text-(--lumo-bg) hover:brightness-110 lg:min-w-28"
+              className="h-11 min-w-[88px] rounded-lg bg-(--lumo-accent) px-3 font-medium whitespace-nowrap lg:px-4 text-white hover:brightness-125 lg:min-w-28"
             >
               Next →
             </button>
@@ -293,14 +263,14 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
             <Link
               href={`/lessons/${journey.next.id}`}
               title={journey.next.title}
-              className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-safe) px-3 lg:px-4 font-medium text-(--lumo-bg) hover:brightness-110 lg:min-w-28"
+              className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-safe) px-3 lg:px-4 font-medium text-white hover:brightness-125 lg:min-w-28"
             >
               Next lesson →
             </Link>
           ) : (
             <Link
               href="/#journey"
-              className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-brass) px-3 lg:px-4 font-medium text-(--lumo-bg) hover:brightness-110 lg:min-w-28"
+              className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-accent) px-3 lg:px-4 font-medium text-white hover:brightness-125 lg:min-w-28"
             >
               All lessons →
             </Link>

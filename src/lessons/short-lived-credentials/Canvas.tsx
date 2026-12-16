@@ -35,7 +35,7 @@ export function Canvas({ scene }: { scene: string }) {
     s === "cold-open" ? 46080 : s === "llmjacking" ? 46000 : 3;
 
   return (
-    <div className="relative w-full aspect-[1000/560] rounded-2xl bg-slate-950 ring-1 ring-slate-800 overflow-hidden">
+    <div className="relative grid w-full grid-cols-1 before:col-start-1 before:row-start-1 before:aspect-[1000/560] before:w-full before:self-start rounded-2xl bg-[#e6efe7] ring-1 ring-(--lumo-faint) overflow-hidden">
       <motion.svg
         viewBox="0 0 1000 560"
         className="absolute inset-0 h-full w-full"
@@ -260,7 +260,7 @@ export function Canvas({ scene }: { scene: string }) {
               title: "Your AWS charges spiked",
               body: (
                 <>
-                  Estimated charges: <span className="font-mono font-bold text-red-400">$46,080</span> in the last 24
+                  Estimated charges: <span className="font-mono font-bold text-(--lumo-danger)">$46,080</span> in the last 24
                   hours.
                 </>
               ),
@@ -505,13 +505,13 @@ function Comparison() {
     ["Setup", "Paste once", "About 3 steps, also once"],
   ];
   return (
-    <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center p-6">
-      <table className="w-full max-w-3xl text-left text-sm sm:text-base">
+    <motion.div {...overlayMotion} className="relative col-start-1 row-start-1 min-w-0 grid place-items-center p-3 sm:p-6">
+      <table className="w-full max-w-3xl [overflow-wrap:anywhere] text-left text-sm sm:text-base">
         <thead>
-          <tr className="text-slate-400">
+          <tr className="text-(--lumo-muted)">
             <th className="py-2 pr-4 font-normal" />
-            <th className="py-2 pr-4 font-semibold text-amber-300">🔑 Long-lived key</th>
-            <th className="py-2 font-semibold text-emerald-300">🪪 Short-lived credentials</th>
+            <th className="py-2 pr-4 font-semibold text-amber-900">🔑 Long-lived key</th>
+            <th className="py-2 font-semibold text-(--lumo-safe)">🪪 Short-lived credentials</th>
           </tr>
         </thead>
         <tbody>
@@ -521,11 +521,11 @@ function Comparison() {
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 + i * 0.25 }}
-              className="border-t border-slate-800"
+              className="border-t border-(--lumo-faint)"
             >
-              <td className="py-3 pr-4 text-slate-400">{label}</td>
-              <td className="py-3 pr-4 text-slate-200">{a}</td>
-              <td className="py-3 text-slate-200">{b}</td>
+              <td className="py-3 pr-4 text-(--lumo-muted)">{label}</td>
+              <td className="py-3 pr-4 text-(--lumo-ink)">{a}</td>
+              <td className="py-3 text-(--lumo-ink)">{b}</td>
             </motion.tr>
           ))}
         </tbody>
@@ -541,7 +541,7 @@ function HowTo() {
     ["Use Vercel's AWS credentials helper", "@vercel/oidc-aws-credentials-provider swaps the badge for a pass. Delete the old access key."],
   ];
   return (
-    <motion.div {...overlayMotion} className="absolute inset-0 grid place-items-center p-6">
+    <motion.div {...overlayMotion} className="relative col-start-1 row-start-1 min-w-0 grid place-items-center p-3 sm:p-6">
       <ol className="w-full max-w-2xl space-y-4">
         {steps.map(([title, body], i) => (
           <motion.li
@@ -549,14 +549,14 @@ function HowTo() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 + i * 0.4 }}
-            className="flex gap-4 rounded-xl bg-slate-900 p-4 ring-1 ring-slate-800"
+            className="flex gap-4 rounded-xl bg-(--lumo-panel) p-4 ring-1 ring-(--lumo-faint)"
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-400/15 font-semibold text-emerald-300">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-400/15 font-semibold text-(--lumo-safe)">
               {i + 1}
             </span>
             <div>
-              <p className="font-semibold text-slate-100">{title}</p>
-              <p className="text-sm text-slate-400">{body}</p>
+              <p className="font-semibold text-(--lumo-ink)">{title}</p>
+              <p className="text-sm text-(--lumo-muted)">{body}</p>
             </div>
           </motion.li>
         ))}

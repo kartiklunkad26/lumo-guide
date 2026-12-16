@@ -59,21 +59,21 @@ export function CalloutCard({ variant, scene, index, total, expanded, onExpand, 
       style={{ ...style, visibility: hidden ? "hidden" : undefined }}
       className={
         float
-          ? "absolute z-10 overflow-y-auto rounded-xl border border-(--lumo-faint) bg-(--lumo-panel-2) px-[18px] pt-3.5 pb-1.5 shadow-[0_12px_32px_rgba(0,0,0,.45)]"
-          : "w-full rounded-xl border border-l-[3px] border-(--lumo-faint) border-l-(--lumo-brass) bg-(--lumo-panel-2) px-3.5 pt-3 pb-1.5 lg:max-h-[40dvh] lg:max-w-[720px] lg:overflow-y-auto lg:px-[18px]"
+          ? "absolute z-10 overflow-y-auto rounded-xl border border-(--lumo-faint) bg-(--lumo-panel) px-[18px] pt-3.5 pb-1.5 shadow-[5px_6px_0_#c0d2c7]"
+          : "w-full rounded-xl border border-l-[3px] border-(--lumo-faint) border-l-(--lumo-accent) bg-(--lumo-panel) px-3.5 pt-3 pb-1.5 lg:max-w-[720px] lg:px-[18px]"
       }
     >
       {pointingAt && (
         <p className="mb-1.5 flex items-center gap-1.5 text-xs text-(--lumo-muted)">
-          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-(--lumo-brass)" />
+          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-(--lumo-accent)" />
           Pointing at: {pointingAt}
         </p>
       )}
-      <p className="text-[11px] font-semibold tracking-[.08em] text-(--lumo-brass) uppercase">
+      <p className="text-[11px] font-semibold tracking-widest text-(--lumo-accent) uppercase">
         <span>{scene.act}</span> · Scene {index + 1} of {total}
       </p>
       {/* Visible copies only get the h2: the measuring copy is hidden from everyone. */}
-      <h2 className="mt-1 text-xl font-semibold text-(--lumo-ink)">{scene.title}</h2>
+      <h2 className="mt-1 text-xl font-semibold tracking-tight text-(--lumo-ink)">{scene.title}</h2>
       <p className="mt-1.5 text-[15px] leading-normal text-(--lumo-body)">
         <TermText segments={segments} where="text" state={terms} />
       </p>
@@ -89,7 +89,7 @@ export function CalloutCard({ variant, scene, index, total, expanded, onExpand, 
           aria-expanded={expanded}
           aria-controls={moreId}
           onClick={() => onExpand(!expanded)}
-          className="min-h-9 rounded-sm text-sm font-semibold text-(--lumo-brass) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--lumo-brass)"
+          className="min-h-9 rounded-sm text-sm font-semibold text-(--lumo-accent) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--lumo-accent)"
         >
           {expanded ? "Show less" : "Read more"} <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
         </button>
@@ -127,7 +127,7 @@ export function Leader({ placed, stageW, stageH, sceneId }: { placed: Placed; st
             transition={reduce ? { duration: 0 } : { delay: 0.65, duration: 0.3 }}
           />
         </mask>
-        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--lumo-brass)" strokeWidth={1.5} strokeDasharray="4 4" mask={`url(#${maskId})`} />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--lumo-accent)" strokeWidth={1.5} strokeDasharray="4 4" mask={`url(#${maskId})`} />
       </svg>
       <Dot x={x2} y={y2} size={12} delay={reduce ? 0 : 0.95} />
     </div>
@@ -150,7 +150,7 @@ function Dot({ x, y, size, border, delay }: { x: number; y: number; size: number
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay, duration: 0.2 }}
-      className={`lumo-pulse absolute rounded-full bg-(--lumo-brass) ${border ? "border-[3px] border-(--lumo-bg)" : ""}`}
+      className={`lumo-pulse absolute rounded-full bg-(--lumo-accent) ${border ? "border-[3px] border-(--lumo-bg)" : ""}`}
       style={{ left: x - size / 2, top: y - size / 2, width: size, height: size }}
     />
   );
