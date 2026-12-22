@@ -169,7 +169,7 @@ const scenes: Scene[] = [
 
 export const lesson: LessonContent = {
   id: "agent-identity",
-  title: "Agent Identity",
+  title: "Identity and Accountability",
   description: "When four agents share one Stripe key, you can't tell which made the coupons or stop it without stopping checkout. Give each agent its own identity.",
   previewScene: "see-and-stop",
   context: `The concept: agent identity means each agent (a kind of non-human identity) proves who it is with its own credential, so you can see what it did, limit it to its job and revoke it without touching anything else. OWASP's Non-Human Identities Top 10 lists sharing one identity across multiple applications or components as NHI9:2025. The lesson opens with this concept, then the example below (illustrative, not a real incident).

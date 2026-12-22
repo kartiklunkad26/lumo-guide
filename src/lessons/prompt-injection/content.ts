@@ -144,7 +144,7 @@ const scenes: Scene[] = [
 
 export const lesson: LessonContent = {
   id: "prompt-injection",
-  title: "Prompt Injection",
+  title: "Handling Untrusted Input",
   description: "How a single email can take control of your AI agent, and how to design so obeying it can't do much harm.",
   previewScene: "the-email",
   context: `The concept: prompt injection is text that makes a model follow instructions its builder didn't write. OWASP lists it as LLM01:2025, first in the Top 10 for LLM Applications, and splits it into direct (typed by the user) and indirect (hidden in content the model reads). The lesson opens with this concept, then the example: the support agent issues a $500 refund nobody approved (an illustrative example for this store, not a specific real incident).

@@ -152,7 +152,7 @@ const scenes: Scene[] = [
 
 export const lesson: LessonContent = {
   id: "least-privilege-for-coding-agents",
-  title: "Least Privilege for Coding Agents",
+  title: "Least Privilege",
   description: "Your coding agent can reach everything your terminal can, production included. How one reasonable request empties a database, and how to keep it out of reach.",
   previewScene: "the-request",
   context: `The concept: least privilege means giving each person, tool or agent only the access its job needs, so a mistake or a hijack can do as little damage as possible. For agents, OWASP covers this under LLM06:2025 Excessive Agency (too much functionality, too many permissions, too much autonomy). The lesson opens with this concept, then the store example (an illustrative scenario, not a real incident): the orders table emptied from 18,204 rows to 0 during a coding-agent session.

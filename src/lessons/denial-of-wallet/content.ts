@@ -139,7 +139,7 @@ const scenes: Scene[] = [
 
 export const lesson: LessonContent = {
   id: "denial-of-wallet",
-  title: "Denial of Wallet",
+  title: "Resource and Cost Limits",
   description: "How scripts and runaway loops can run up your agent's AI bill through the chat on your site or your MCP server, and the locks each door needs.",
   previewScene: "scripts",
   context: `The concept: denial of wallet (DoW) means running up someone's usage-based bill on purpose, so the cost does the damage even though nothing is breached or stolen. The term comes from serverless security and is named in the OWASP Top 10 for LLM Applications 2025 as an example under LLM10:2025 Unbounded Consumption. Unbounded Consumption is the broader category ("excessive and uncontrolled inferences"), which also covers denial of service, model extraction through the API and side channels; this lesson covers only the cost side. The lesson opens with the concept, then the example of the store's bill going from about $40 a week to $8,420 (an illustrative number, not a real incident).

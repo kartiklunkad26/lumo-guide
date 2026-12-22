@@ -186,7 +186,7 @@ const scenes: Scene[] = [
 
 export const lesson: LessonContent = {
   id: "short-lived-credentials",
-  title: "Short-Lived Credentials",
+  title: "Credential Management",
   description: "Why the cloud key behind your support agent can turn into a $46k-a-day bill, and how short-lived credentials stop it.",
   previewScene: "llmjacking",
   context: `The concept: a credential (API key, access key, token) proves to a service that a request comes from you. Long-lived credentials never expire on their own; short-lived credentials expire by themselves, usually within an hour, so a stolen copy soon stops working. OWASP's Non-Human Identities Top 10 (NHI7:2025) lists long-lived secrets as a top risk. The lesson opens with this concept, then the example: an AWS billing alert of about $46k in a day. That figure matches Sysdig's 2024 estimate (over $46,000 a day if undetected, worst case across four regions); it is an estimate, not a specific victim's bill, so don't present it as a real incident.

@@ -197,7 +197,7 @@
   "topics": [
     {
       "id": "short-lived-credentials",
-      "title": "Short-Lived Credentials",
+      "title": "Credential Management",
       "status": "live",
       "level": "beginner",
       "domains": [
@@ -571,7 +571,7 @@
     },
     {
       "id": "prompt-injection",
-      "title": "Prompt Injection",
+      "title": "Handling Untrusted Input",
       "status": "live",
       "level": "beginner",
       "domains": [
@@ -669,7 +669,7 @@
     },
     {
       "id": "denial-of-wallet",
-      "title": "Denial of Wallet",
+      "title": "Resource and Cost Limits",
       "status": "live",
       "level": "beginner",
       "domains": [
@@ -1560,7 +1560,7 @@
     },
     {
       "id": "least-privilege-for-coding-agents",
-      "title": "Least Privilege for Coding Agents",
+      "title": "Least Privilege",
       "status": "live",
       "level": "intermediate",
       "domains": [
@@ -1949,7 +1949,7 @@
     },
     {
       "id": "agent-identity",
-      "title": "Agent Identity",
+      "title": "Identity and Accountability",
       "status": "live",
       "level": "advanced",
       "domains": [
