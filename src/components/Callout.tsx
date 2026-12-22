@@ -11,7 +11,8 @@ import { TermChips, TermText, type TermState } from "./TermText";
 const nameOf = (id: string) => GLOSSARY[id as TermId]?.term ?? id;
 
 /** The scene text and the "more" text, following the migration rule: `note`, else legacy `line` + `callout`. */
-export function sceneText(scene: Scene) {
+export function sceneText(scene: Scene, fullExplanation = false) {
+  if (fullExplanation) return { text: scene.line, more: scene.more ?? scene.callout };
   return scene.note ? { text: scene.note, more: scene.more } : { text: scene.line, more: scene.callout };
 }
 
@@ -26,6 +27,8 @@ type CardProps = {
   pointingAt?: string | null;
   /** The Finished block, on the final scene. */
   footer?: ReactNode;
+  /** Intermediate lessons show the complete explanation, with extra detail behind Read more. */
+  fullExplanation?: boolean;
   style?: CSSProperties;
   /** Measuring copy: invisible and not focusable. */
   hidden?: boolean;
@@ -34,11 +37,11 @@ type CardProps = {
 
 /** The scene's callout: eyebrow, title, short text with key terms, Read more, and Finished. */
 /** Key it by scene id so Read more and term popovers reset on scene change. */
-export function CalloutCard({ variant, scene, index, total, expanded, onExpand, pointingAt, footer, style, hidden, ref }: CardProps) {
+export function CalloutCard({ variant, scene, index, total, expanded, onExpand, pointingAt, footer, fullExplanation, style, hidden, ref }: CardProps) {
   const [openTerm, setOpenTerm] = useState<string | null>(null);
   const idBase = `callout-${variant}`;
   const terms: TermState = { open: openTerm, setOpen: setOpenTerm, idBase };
-  const { text, more } = sceneText(scene);
+  const { text, more } = sceneText(scene, fullExplanation);
   const { segments, missing } = useMemo(
     () => underlineTerms(parseTerms(text), scene.terms, nameOf),
     [text, scene.terms],

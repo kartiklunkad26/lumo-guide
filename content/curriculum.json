@@ -107,6 +107,20 @@
         "the-lethal-trifecta",
         "sandboxing"
       ]
+    },
+    {
+      "id": "intermediate-security-primitives",
+      "name": "Intermediate deep dives",
+      "for": "Builders ready to understand how each security primitive works in detail",
+      "outcome": "Explore credential lifecycles, trust boundaries, resource budgets, permission checks and delegated identity.",
+      "topics": [
+        "credential-lifecycle",
+        "trust-boundaries",
+        "budgets-and-backpressure",
+        "permission-boundaries",
+        "identity-and-delegation"
+      ],
+      "plannedTopics": []
     }
   ],
   "retiredJourneys": [
@@ -1562,15 +1576,14 @@
       "id": "least-privilege-for-coding-agents",
       "title": "Least Privilege",
       "status": "live",
-      "level": "intermediate",
+      "level": "beginner",
       "domains": [
         "agents",
         "identity"
       ],
       "stage": 4,
       "prereqs": [
-        "prompt-injection",
-        "the-master-key-problem"
+        "prompt-injection"
       ],
       "promise": "What can your coding agent reach, and how do you keep production out of it?",
       "hook": "Least privilege means each tool gets only the access its job needs. Your coding agent gets everything your terminal can reach, production included.",
@@ -1951,14 +1964,13 @@
       "id": "agent-identity",
       "title": "Identity and Accountability",
       "status": "live",
-      "level": "advanced",
+      "level": "beginner",
       "domains": [
         "agents",
         "identity"
       ],
       "stage": 4,
       "prereqs": [
-        "the-signed-introduction",
         "least-privilege-for-coding-agents"
       ],
       "promise": "How do you give an AI agent an identity of its own, so you can see and control what it does?",
@@ -2816,6 +2828,86 @@
         }
       ],
       "takeaway": "Quantum readiness starts with knowing where every lock is and who holds the key to change it."
+    },
+    {
+      "id": "credential-lifecycle",
+      "title": "Credential Lifecycle",
+      "status": "live",
+      "level": "intermediate",
+      "domains": [
+        "secrets",
+        "identity"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "short-lived-credentials"
+      ],
+      "promise": "Follow credentials from issuance to expiry, renewal, rotation and revocation.",
+      "hook": "Follow credentials from issuance to expiry, renewal, rotation and revocation."
+    },
+    {
+      "id": "trust-boundaries",
+      "title": "Trust Boundaries",
+      "status": "live",
+      "level": "intermediate",
+      "domains": [
+        "ai",
+        "apis"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "prompt-injection"
+      ],
+      "promise": "Follow untrusted data through validation, model suggestions and independently authorized actions.",
+      "hook": "Follow untrusted data through validation, model suggestions and independently authorized actions."
+    },
+    {
+      "id": "budgets-and-backpressure",
+      "title": "Budgets and Backpressure",
+      "status": "live",
+      "level": "intermediate",
+      "domains": [
+        "apis",
+        "ai"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "denial-of-wallet"
+      ],
+      "promise": "See how rate limits, concurrency, budget reservations and retries work together.",
+      "hook": "See how rate limits, concurrency, budget reservations and retries work together."
+    },
+    {
+      "id": "permission-boundaries",
+      "title": "Permission Boundaries",
+      "status": "live",
+      "level": "intermediate",
+      "domains": [
+        "identity",
+        "agents"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "least-privilege-for-coding-agents"
+      ],
+      "promise": "Evaluate who may take which action on which resource, and where to enforce that decision.",
+      "hook": "Evaluate who may take which action on which resource, and where to enforce that decision."
+    },
+    {
+      "id": "identity-and-delegation",
+      "title": "Identity and Delegation",
+      "status": "live",
+      "level": "intermediate",
+      "domains": [
+        "identity",
+        "agents"
+      ],
+      "stage": 0,
+      "prereqs": [
+        "agent-identity"
+      ],
+      "promise": "Keep user and workload identities distinct while limiting delegated actions and recording who did what.",
+      "hook": "Keep user and workload identities distinct while limiting delegated actions and recording who did what."
     }
   ]
 }

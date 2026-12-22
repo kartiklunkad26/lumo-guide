@@ -128,8 +128,9 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
     index: i,
     total: scenes.length,
     expanded,
+    fullExplanation: !!journey?.foundation,
     onExpand: (open: boolean) => setMoreFor(open ? scene.id : null),
-    footer: isFinal ? <Finished journey={journey} /> : undefined,
+    footer: isFinal ? <Finished journey={journey} lesson={lesson} /> : undefined,
   };
 
   return (
@@ -144,7 +145,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
             {journey && (
               <>
                 <span aria-hidden="true" className="hidden lg:inline">/</span>
-                <Link href="/#journey" className="hidden shrink-0 hover:text-(--lumo-ink) lg:inline">
+                <Link href={journey.href} className="hidden shrink-0 hover:text-(--lumo-ink) lg:inline">
                   {journey.name}
                 </Link>
               </>
@@ -168,6 +169,13 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
 
         <main className="flex flex-col items-center px-2 pt-2 lg:flex-1 lg:justify-center lg:px-12 lg:py-7">
           <div className="flex w-full max-w-[720px] flex-col items-center gap-3 lg:max-w-none">
+            {journey?.foundation && (
+              <p className="w-full text-center text-xs text-(--lumo-muted) sm:text-sm">
+                Intermediate · <Link href={`/lessons/${journey.foundation.id}`} className="underline underline-offset-2 hover:text-(--lumo-ink)">
+                  Review core concept: {journey.foundation.title}
+                </Link>
+              </p>
+            )}
             {resumeAt !== null && (
               <div className="flex w-full items-center justify-between gap-3 rounded-lg bg-(--lumo-panel) px-3 py-1.5 text-sm ring-1 ring-(--lumo-faint)">
                 <span className="text-(--lumo-muted)">You stopped at “{scenes[resumeAt].title}”.</span>
@@ -269,7 +277,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
             </Link>
           ) : (
             <Link
-              href="/#journey"
+              href={journey?.href ?? "/#journey"}
               className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-accent) px-3 lg:px-4 font-medium text-white hover:brightness-125 lg:min-w-28"
             >
               All lessons →
@@ -345,7 +353,7 @@ function useStageAnchor(stageRef: RefObject<HTMLDivElement | null>, id: string |
   return state;
 }
 
-function Finished({ journey }: { journey: JourneyContext | null }) {
+function Finished({ journey, lesson }: { journey: JourneyContext | null; lesson: LessonContent }) {
   const next = journey?.next;
   return (
     <div className="mt-3 rounded-xl bg-(--lumo-safe)/10 p-4 ring-1 ring-(--lumo-safe)/25">
@@ -361,9 +369,24 @@ function Finished({ journey }: { journey: JourneyContext | null }) {
           </p>
         )
       ) : (
-        <Link href="/readiness" className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
-          Apply what you learned · Production readiness →
+        <Link href={journey?.deepDive ? "/#intermediate" : journey?.href ?? "/#journey"} className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
+          {journey?.deepDive ? "Explore intermediate deep dives →" : "Explore more lessons →"}
         </Link>
+      )}
+      {journey?.deepDive && (
+        <Link href={`/lessons/${journey.deepDive.id}`} className="mt-2 block text-sm font-medium text-(--lumo-accent) hover:underline">
+          Go deeper: {journey.deepDive.title} →
+        </Link>
+      )}
+      {!!lesson.sources?.length && (
+        <details className="mt-3 text-sm text-(--lumo-muted)">
+          <summary className="cursor-pointer font-medium">Sources and further reading</summary>
+          <ul className="mt-2 space-y-2">
+            {lesson.sources.map(source => (
+              <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{source.title}</a></li>
+            ))}
+          </ul>
+        </details>
       )}
     </div>
   );

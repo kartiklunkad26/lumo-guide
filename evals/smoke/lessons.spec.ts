@@ -1,21 +1,10 @@
 // Smoke test: play every shipping lesson start to finish (M1). Owner: evals.
 // Check numbers match evals/smoke/SPEC.md. Scene data comes from each lesson's content.ts.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import curriculum from "../../content/curriculum.json";
-import { lesson as agentIdentity } from "../../src/lessons/agent-identity/content";
 import { lesson as denialOfWallet } from "../../src/lessons/denial-of-wallet/content";
-import { lesson as leastPrivilege } from "../../src/lessons/least-privilege-for-coding-agents/content";
-import { lesson as promptInjection } from "../../src/lessons/prompt-injection/content";
-import { lesson as shortLived } from "../../src/lessons/short-lived-credentials/content";
 import { ANCHOR_LABELS } from "../../src/lessons/anchor-labels";
 import type { LessonContent, Scene } from "../../src/lessons/types";
-
-const BY_ID: Record<string, LessonContent> = Object.fromEntries(
-  [shortLived, promptInjection, denialOfWallet, leastPrivilege, agentIdentity].map((l) => [l.id, l]),
-);
-// The 5 shipping lessons, in journey order.
-const JOURNEY = curriculum.journeys.find((j) => j.id === "core-security-primitives")!;
-const SHIPPING = JOURNEY.topics.filter((id) => id in BY_ID).map((id) => BY_ID[id]);
+import { CORE, INTERMEDIATE, JOURNEYS, SHIPPING, foundationFor } from "./curriculum";
 
 const OLD_SLUGS: Record<string, string> = {
   "the-key-that-never-expires": "short-lived-credentials",
@@ -90,7 +79,10 @@ async function checkChatPanel(page: Page, lesson: LessonContent, i: number, mobi
   expect(page.url(), "9. URL unchanged by the chat").toBe(url);
 }
 
-for (const [index, lesson] of SHIPPING.entries()) {
+for (const lesson of SHIPPING) {
+  const journey = JOURNEYS.find(j => j.topics.includes(lesson.id))!;
+  const index = journey.lessons.findIndex(l => l.id === lesson.id);
+  const intermediate = INTERMEDIATE.some(l => l.id === lesson.id);
   test.describe(lesson.title, () => {
     test("1-6, 9: plays start to finish", async ({ page, request }, info) => {
       const mobile = info.project.name === "mobile";
@@ -102,6 +94,11 @@ for (const [index, lesson] of SHIPPING.entries()) {
       expect(res?.status(), "1. status").toBe(200);
       await expect(page.locator("h1"), "1. h1").toHaveText(lesson.title);
       await expect(page, "1. document title").toHaveTitle(`${lesson.title} · lumo.guide`);
+      if (intermediate) {
+        const foundation = foundationFor(lesson.id)!;
+        await expect(page.getByRole("link", { name: `Review core concept: ${foundation.title}` }))
+          .toHaveAttribute("href", `/lessons/${foundation.id}`);
+      }
 
       // 2. Opens with the concept.
       expect(lesson.scenes[0].act, "2. first act").toBe("The idea");
@@ -112,11 +109,17 @@ for (const [index, lesson] of SHIPPING.entries()) {
       for (const [i, scene] of lesson.scenes.entries()) {
         await test.step(`3. scene ${i + 1}/${lesson.scenes.length}: ${scene.id}`, async () => {
           await expectScene(page, lesson, i);
+          if (intermediate) {
+            await expect(visible(page.getByText(scene.line, { exact: true })), "3. full intermediate explanation is visible").toBeVisible();
+          }
           const d = diagram(page, scene.id);
           await expect(d, "3. diagram visible").toBeVisible();
           const box = await d.boundingBox();
           expect(box && box.width > 0 && box.height > 0, "3. diagram has size").toBeTruthy();
           await checkChatPanel(page, lesson, i, mobile);
+          if (i === Math.floor(lesson.scenes.length / 2) && intermediate) {
+            await page.screenshot({ path: test.info().outputPath("intermediate-scene.png"), fullPage: true });
+          }
           if (mobile) {
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
             expect(overflow, "3. no horizontal scroll on mobile").toBeLessThanOrEqual(0);
@@ -131,15 +134,27 @@ for (const [index, lesson] of SHIPPING.entries()) {
 
       // 4. Finishes.
       await expect(visible(page.getByText("Lesson complete · saved in this browser")), "4. complete").toBeVisible();
-      const nextLesson = SHIPPING[index + 1];
+      const nextLesson = journey.lessons[index + 1];
       if (nextLesson) {
         const link = visible(page.getByRole("link", { name: "Next lesson →" }));
         await expect(link, "4. next lesson link").toHaveAttribute("href", `/lessons/${nextLesson.id}`);
         expect((await request.get(`/lessons/${nextLesson.id}`)).status(), "4. next lesson loads").toBe(200);
       } else {
         const link = visible(page.getByRole("link", { name: "All lessons →" }));
-        await expect(link, "4. end-of-journey link").toHaveAttribute("href", "/#journey");
+        await expect(link, "4. end-of-journey link").toHaveAttribute("href", journey.href);
         expect((await request.get("/")).status(), "4. home loads").toBe(200);
+      }
+      const deeper = INTERMEDIATE.find(l => foundationFor(l.id)?.id === lesson.id);
+      if (deeper) {
+        await expect(page.getByRole("link", { name: `Go deeper: ${deeper.title} →` }))
+          .toHaveAttribute("href", `/lessons/${deeper.id}`);
+      }
+      if (intermediate) {
+        await page.getByText("Sources and further reading", { exact: true }).click();
+        expect(lesson.sources?.length, "4. intermediate lessons cite sources").toBeGreaterThan(0);
+        for (const source of lesson.sources ?? []) {
+          await expect(page.getByRole("link", { name: source.title, exact: true })).toHaveAttribute("href", source.url);
+        }
       }
 
       // 5. Progress saved.
@@ -190,7 +205,9 @@ for (const [index, lesson] of SHIPPING.entries()) {
       if (mobile) {
         // not checked
       } else if (anchored < 0) {
-        test.info().annotations.push({ type: "skip-13b", description: `${lesson.id}: no migrated scene with an anchor yet` });
+        expect(intermediate, "13b. core lessons have an anchored scene").toBe(true);
+        await expect(visible(page.locator("[data-callout-card]")), "13b. deep-dive diagrams use docked notes")
+          .toHaveAttribute("data-callout-card", "dock");
       } else {
         const a = lesson.scenes[anchored];
         await page.goto(`/lessons/${lesson.id}?scene=${a.id}`);
@@ -220,6 +237,22 @@ for (const [index, lesson] of SHIPPING.entries()) {
       await page.setViewportSize(info.project.name === "mobile"
         ? { width: 360, height: 740 }
         : { width: 1280, height: 720 });
+      if (intermediate) {
+        for (const scene of lesson.scenes) {
+          await page.goto(`/lessons/${lesson.id}?scene=${scene.id}`);
+          const svg = diagram(page, scene.id);
+          await expect(svg).toBeVisible();
+          await expect.poll(() => svg.evaluate(el => {
+            const bounds = el.getBoundingClientRect();
+            return [...el.querySelectorAll("text")].every(text => {
+              const box = text.getBoundingClientRect();
+              return box.left >= bounds.left - 1 && box.right <= bounds.right + 1 &&
+                box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1;
+            }) && document.documentElement.scrollWidth <= window.innerWidth;
+          }), { message: `${lesson.id}/${scene.id}: diagram labels stay in frame` }).toBe(true);
+        }
+        return;
+      }
       for (const id of ["cold-open", "side-by-side", "how-to"]) {
         if (!lesson.scenes.some((scene) => scene.id === id)) continue;
         await page.goto(`/lessons/${lesson.id}?scene=${id}`);
@@ -285,12 +318,15 @@ test.describe("site", () => {
     }
   });
 
-  test("11: home page lists the 5 lessons in order", async ({ page, request }) => {
+  test("11: home page lists both levels in order", async ({ page, request }) => {
     const errors = collectErrors(page);
     expect((await page.goto("/"))?.status(), "11. home status").toBe(200);
-    const hrefs = await page.locator("a[href^='/lessons/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    const order = [...new Set(hrefs.map((h) => h!.replace("/lessons/", "").split(/[?#]/)[0]))].filter((id) => id in BY_ID);
-    expect(order, "11. order").toEqual(SHIPPING.map((l) => l.id));
+    for (const journey of JOURNEYS) {
+      const section = page.locator(journey.href.replace("/", ""));
+      const hrefs = await section.locator("a[href^='/lessons/']").evaluateAll(as => as.map(a => a.getAttribute("href")));
+      expect(hrefs, `11. ${journey.name} order`).toEqual(journey.lessons.map(l => `/lessons/${l.id}`));
+    }
+    await expect(page.getByText("Production readiness", { exact: true })).toHaveCount(0);
     for (const l of SHIPPING) expect((await request.get(`/lessons/${l.id}`)).status(), `11. ${l.id} loads`).toBe(200);
     expect(errors, "no page errors").toEqual([]);
   });
@@ -316,22 +352,27 @@ test.describe("site", () => {
   });
 });
 
-test("readiness answers persist separately from lesson progress", async ({ page }) => {
+test("core and intermediate progress persist independently", async ({ page }) => {
+  const core = CORE[0];
+  const deeper = INTERMEDIATE[0];
+  await page.goto(`/lessons/${core.id}?scene=${core.scenes.at(-1)!.id}`);
+  await expect(page.getByText("Lesson complete · saved in this browser")).toBeVisible();
   await page.goto("/");
-  await page.getByRole("link", { name: "Launch checklist →" }).click();
-  await expect(page).toHaveURL(/\/readiness$/);
-  await expect(page.getByRole("group")).toHaveCount(5);
-  const lessonProgress = await page.evaluate(() => {
-    const saved = JSON.stringify({ "agent-identity": { seen: [], last: "", done: true, updatedAt: 1 } });
-    localStorage.setItem("lumo.progress.v1", saved);
-    return saved;
-  });
-  await page.getByLabel("Needs a fix", { exact: true }).first().check();
-  await page.getByLabel("Verified", { exact: true }).last().check();
+  await expect(page.locator("#journey").getByText("1 of 5", { exact: true })).toBeVisible();
+  await expect(page.locator("#intermediate").getByText("0 of 5", { exact: true })).toBeVisible();
+  await page.goto(`/lessons/${deeper.id}?scene=${deeper.scenes.at(-1)!.id}`);
+  await expect(page.getByText("Lesson complete · saved in this browser")).toBeVisible();
+  await page.goto("/");
   await page.reload();
-  await expect(page.getByText("2 of 5 reviewed · 1 verified")).toBeVisible();
-  page.once("dialog", dialog => dialog.accept());
-  await page.getByRole("button", { name: "Reset checklist" }).click();
-  await expect(page.getByText("0 of 5 reviewed · 0 verified")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("lumo.progress.v1"))).toBe(lessonProgress);
+  await expect(page.locator("#journey").getByText("1 of 5", { exact: true })).toBeVisible();
+  await expect(page.locator("#intermediate").getByText("1 of 5", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Clear all lesson progress" }).first().click();
+  await expect(page.locator("#journey").getByText("0 of 5", { exact: true })).toBeVisible();
+  await expect(page.locator("#intermediate").getByText("0 of 5", { exact: true })).toBeVisible();
+});
+
+test("retired readiness URL leads to the intermediate program", async ({ request }) => {
+  const response = await request.get("/readiness", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe("/#intermediate");
 });

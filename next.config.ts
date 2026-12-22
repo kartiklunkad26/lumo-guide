@@ -9,13 +9,14 @@ const nextConfig: NextConfig = {
   // Old lesson URLs may already be shared; send them to the renamed lessons
   // (except lessons hidden in production, whose old URLs should 404 too).
   redirects() {
-    return Object.entries(RENAMED_LESSONS)
+    const lessons = Object.entries(RENAMED_LESSONS)
       .filter(([, to]) => !isHiddenLesson(to))
       .map(([from, to]) => ({
         source: `/lessons/${from}`,
         destination: `/lessons/${to}`,
         permanent: true,
       }));
+    return [...lessons, { source: "/readiness", destination: "/#intermediate", permanent: false }];
   },
   turbopack: {
     rules: {

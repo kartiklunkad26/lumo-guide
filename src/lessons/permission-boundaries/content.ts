@@ -1,0 +1,93 @@
+import type { LessonContent, Scene } from "../types";
+
+const scenes: Scene[] = [
+  {
+    id: "policy-decision", act: "The idea", title: "Permission boundaries",
+    line: "Least privilege becomes concrete when you describe a decision: who may perform which action, on which resource, under which conditions? The store's support agent can read an assigned order. That does not automatically permit deleting it, reading every customer or changing production settings.",
+    note: "A permission describes an actor, an action, a resource and the conditions that must hold.",
+    more: "A role name such as Support is only a starting point. Write down the operations it permits. The service processing a request must evaluate the relevant policy before accessing the protected resource.",
+    about: "Express least privilege as actor, action, resource and conditions. This lesson uses a fictional support service with a deliberately small access policy.",
+    questions: ["Why isn't a role name enough to describe access?", "What counts as a resource or condition?"], terms: [],
+  },
+  {
+    id: "request-tuple", act: "Describe the authority", title: "Make the request specific",
+    line: "The support service asks to read order 4471 for the Pine store. Its identity establishes who is calling. The requested action and resource identify what it wants. The application supplies trusted facts, such as the order's store and the worker's current assignment.",
+    note: "Check one concrete request against trusted facts, rather than granting access to an entire feature.",
+    more: "The request's store ID is a claim until checked. Resolve the authenticated identity and resource attributes on the server. Policy syntax differs across products; the actor-action-resource-condition model helps explain the decision without assuming one vendor's rules.",
+    about: "Separate requested parameters from authoritative identity and resource attributes. Example: support worker, order.read, order 4471, assigned Pine store.",
+    questions: ["Which facts should the server look up itself?", "Can the caller choose its own store ID?"], terms: [],
+  },
+  {
+    id: "default-deny", act: "Describe the authority", title: "New actions start without permission",
+    line: "The policy permits reading an assigned order and drafting a reply. A new bulk-export feature has no matching permission. Deny it until access has been deliberately designed. A missing rule, failed lookup or unknown action must not quietly become an allowance.",
+    note: "An operation needs an explicit applicable allowance. Missing information must not silently grant access.",
+    more: "This is default deny: the starting decision is no access. Test failure behavior as well as normal denials. If a required policy service is unavailable, return a controlled error instead of treating the request as approved.",
+    about: "Deny unknown operations and fail closed when required policy evaluation cannot complete. Explicitly authorize new features.",
+    questions: ["What should happen when a new endpoint has no rule?", "How should the app behave if the policy service is down?"], terms: [],
+  },
+  {
+    id: "same-action-other-order", act: "Narrow the resource", title: "The same action can cross a boundary",
+    line: "Pine and Moss are separate stores using the same support application. Reading Pine's order is allowed for Pine's worker. Reading Moss's order is not. Checking only the action name misses this difference; the order's ownership must be part of the decision.",
+    note: "Read permission for one store must not become read permission for every store's orders.",
+    more: "A tenant is a customer organization sharing the application. Enforce its boundary in data access and include tenant identity in cache and job context where relevant. A hard-to-guess order ID does not replace an ownership check.",
+    about: "Tenant and object-level authorization: same authenticated actor and same action can receive different decisions for different owned resources. Include tenant context in downstream data paths.",
+    questions: ["Why aren't unpredictable order IDs enough?", "Can a cache accidentally mix two stores' data?"], terms: [],
+  },
+  {
+    id: "enforce-at-service", act: "Put the check in the path", title: "Enforce where the action happens",
+    line: "The screen hides a refund button from the support worker. A request can still arrive directly at the API. The refund service must check permission itself. Apply the same policy to web requests, agent tools and background jobs before they touch the protected data.",
+    note: "Hiding a button changes the interface. The service must still authorize every route to the action.",
+    more: "Centralize shared rules so endpoints stay consistent, then verify each execution path uses them. Recheck when relevant facts change. For sensitive updates, keep authorization and the protected change consistent so a stale decision cannot authorize a different operation.",
+    about: "Authorization belongs in trusted server-side execution paths, not only the UI or model prompt. Apply it consistently to API, agent and job entry points.",
+    questions: ["Why can't the UI enforce the whole policy?", "Do background jobs need authorization checks too?"], terms: [],
+  },
+  {
+    id: "ambient-authority", act: "Remove excess authority", title: "Count every credential the process can use",
+    line: "The agent's visible tool is read-only, but its process also inherits an administrator credential. A narrow tool menu has not removed that wider authority. Keep powerful credentials outside the agent process and expose only the specific operations the task needs.",
+    note: "A narrow tool menu cannot compensate for a powerful credential still available to the same process.",
+    more: "Ambient authority is access available simply because the program runs in that environment, such as inherited cloud permissions. Inventory credentials, filesystem mounts and reachable services. Use a separate executor with narrow permissions, and review alternate paths that could exercise broader access.",
+    about: "Effective access includes inherited credentials and environment access, not just advertised tools. Reduce authority available to the process itself.",
+    questions: ["What is ambient authority?", "How can a read-only tool coexist with excessive access?"], terms: [],
+  },
+  {
+    id: "sandbox-and-policy", act: "Remove excess authority", title: "Isolation and permission solve different parts",
+    line: "A coding agent works in an isolated test environment with sample orders. Filesystem and network restrictions limit what the process can reach. Service permissions limit what requests can do. A sandbox with production credentials and unrestricted network access can still reach a production API.",
+    note: "Limit what the process can reach and what its credentials authorize at the destination.",
+    more: "Separate test and production identities, data and destinations. Isolation mechanisms vary: a namespace or container alone is not a complete tenant boundary. Choose filesystem, network and runtime controls for the actual workload, and test the effective result.",
+    about: "Sandboxing and service authorization are complementary. Environment isolation must include credential and network scope; labels alone do not establish isolation.",
+    questions: ["Why can a sandboxed process still change a cloud account?", "What should be separate between test and production?"], terms: [],
+  },
+  {
+    id: "narrow-over-time", act: "Keep permissions accurate", title: "Access changes as the task changes",
+    line: "A worker temporarily needs one extra operation to correct a specific order. Grant the smallest reviewed change, record why, and remove it when the task ends. Periodically compare the service's permissions with its current job; yesterday's necessary access can become today's excess.",
+    note: "A temporary task should produce a specific, reviewed permission change with a clear end point.",
+    more: "Usage logs help find unused access, but absence from a short sample does not prove a permission is unnecessary. Include infrequent legitimate tasks in testing. Check how the chosen provider applies policy updates to active sessions before relying on immediate removal.",
+    about: "Continuously refine permissions, review task-specific exceptions, and verify update propagation. Usage evidence is helpful but cannot by itself define the whole intended policy.",
+    questions: ["Can I build a policy just from last week's logs?", "Does removing a permission instantly affect every active session?"], terms: [],
+  },
+  {
+    id: "test-the-boundary", act: "Try the reasoning", title: "Test both sides of the rule",
+    line: "Pine's support worker reads Pine's assigned order: allow. Change the store, change read to delete, or remove the assignment: deny. Add an unknown action and a policy outage. The permitted case proves the product works; the other cases show where its authority ends.",
+    note: "Change one fact at a time to show that permission stops at the intended boundary.",
+    more: "Use fictional records and test the actual API or tool executor, not just a policy helper. Include multiple entry points and record the expected decision for each. Rerun these cases when roles, routes or resource relationships change.",
+    about: "A small authorization matrix tests positive and negative cases through the real enforcement path. It is a learning exercise for a specific policy, not a universal security certification.",
+    questions: ["Which negative cases belong beside the happy path?", "Why test the API as well as the policy function?"], terms: [],
+  },
+];
+
+export const lesson: LessonContent = {
+  id: "permission-boundaries",
+  title: "Permission Boundaries",
+  description: "Turn least privilege into precise decisions about actors, actions, resources and conditions, then enforce those decisions across every path.",
+  previewScene: "same-action-other-order",
+  context: `Intermediate follow-up to Least Privilege. The fictional store platform hosts two tenant stores, Pine and Moss. Pine's support worker may read assigned Pine orders and draft replies. No access to Moss orders, deletion, bulk export or production administration is implied. This is an illustrative application policy, not AWS IAM policy syntax or AWS Permissions Boundaries documentation. Explain actors, actions, resources, trusted conditions, default deny, per-request enforcement and tenant ownership. Effective access also includes inherited credentials and reachable services. Sandboxing constrains a process while destination authorization constrains operations; neither makes the other unnecessary. Policy updates and active-session behavior depend on the implementation. Exercises use fake records and test the real enforcement path.`,
+  sources: [
+    { title: "OWASP: Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+    { title: "AWS: IAM Policy Elements", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html" },
+    { title: "AWS: IAM Security Best Practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
+    { title: "OWASP: Multi-tenant Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html" },
+    { title: "OWASP: Authorization Regression Testing", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Regression_Testing_Cheat_Sheet.html" },
+    { title: "Kubernetes: Multi-tenancy and Isolation", url: "https://kubernetes.io/docs/concepts/security/multi-tenancy/" },
+  ],
+  scenes,
+};

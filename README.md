@@ -15,8 +15,8 @@ Lumo Guide is meant to make learning about practical AI security concepts simple
 ## Content
 Right now the scope is focused on simple security lessons that are visually easy to understand. Each lesson is an animated story with a chat guide that explains whatever scene you're on in more depth.
 
-- `src/app/page.tsx`: Core security primitives and saved lesson progress
-- `src/app/readiness/page.tsx`: Production readiness checklist with separate local progress
+- `src/app/page.tsx`: Core security primitives and intermediate deep dives, with saved progress for each lesson
+- `src/lessons/journeys.ts`: Journey navigation and links between introductory lessons and their deep dives
 - `src/app/skills/`: Public skill directory and the Inspect my app setup guide
 - `skills/repo-readiness/`: Canonical skill instructions, references and report template
 - `src/lessons/<lesson>/content.ts`: a lesson's scenes, key terms and chat context · `Canvas.tsx`: its animated diagram

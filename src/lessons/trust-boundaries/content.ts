@@ -1,0 +1,92 @@
+import type { LessonContent, Scene } from "../types";
+
+const scenes: Scene[] = [
+  {
+    id: "boundary-map", act: "The idea", title: "Trust boundaries",
+    line: "A trust boundary is a place where your application must decide what information is allowed to influence an action. Follow a customer's message through the store's support agent: the message can describe a problem, but the payment service needs an independently authorized refund.",
+    note: "A message can describe a refund. Your application decides whether that refund is allowed.",
+    more: "The important transitions are message to model, model to tool, and tool result to screen. Each needs a control suited to its job. A reassuring label on the message does not make the sender authoritative.",
+    about: "Map the customer-message, model, tool and rendering boundaries. Data may inform a proposed action; it does not itself grant permission.",
+    questions: ["What makes something a trust boundary?", "Where should the refund decision happen?"], terms: [],
+  },
+  {
+    id: "keep-provenance", act: "Follow the data", title: "Keep the origin attached",
+    line: "Provenance means knowing where information came from. The store saves a customer's message, then retrieves it tomorrow. Storage has changed its location, not its authority. Keep the ticket, customer and source attached when building the agent's context.",
+    note: "Saving a message in your database does not turn the customer's words into application policy.",
+    more: "A support ticket and your refund policy can both appear in search results. Keep those categories separate. Retrieved text, tool responses and summaries can carry mistakes or instructions, even when the retrieval system itself is trusted.",
+    about: "The ticket remains customer-authored after storage and retrieval. Preserve origin and distinguish it from application-controlled refund policy.",
+    questions: ["Can I trust text retrieved from my own database?", "What origin information should travel with a ticket?"], terms: [],
+  },
+  {
+    id: "validate-shape", act: "Constrain the request", title: "Valid shape, separate permission",
+    line: "The agent proposes an order ID and a refund amount. Validation checks that the fields exist, have the right types and make sense together. An amount within the allowed range can still refer to somebody else's order. Permission is a separate decision.",
+    note: "A well-formed refund request still needs an ownership check before any money can move.",
+    more: "Validate on the server, using the values that will actually be processed. Define allowed fields and bounds. Derive the customer from a verified session, then load the order's owner from trusted storage; a customer ID supplied by the model is only a claim.",
+    about: "Schema and business validation constrain fields. Authorization independently checks the authenticated customer's relationship to the order.",
+    questions: ["Why isn't valid JSON enough?", "Which values should come from the session instead of the model?"], terms: [],
+  },
+  {
+    id: "separate-data", act: "Constrain the request", title: "Use the boundary the system enforces",
+    line: "A parameterized database query keeps its fixed query structure separate from the order ID supplied as a value. Prompt labels help a model interpret a ticket, but ordinary prompt wording cannot provide that same enforced separation. Use the appropriate boundary at each step.",
+    note: "Database parameters enforce a data channel. Labels inside a prompt help interpretation without enforcing permission.",
+    more: "Use established database APIs to bind values, and fixed application choices for query structure. In the prompt, separate policy from source material. Continue to check the model's proposed action outside the model, even when its answer follows the requested format.",
+    about: "Parameterized SQL keeps values separate from query syntax. Structured prompts are useful organization but do not guarantee a model obeys only trusted instructions.",
+    questions: ["What does a parameterized query protect?", "Why do prompt labels need additional controls?"], terms: [],
+  },
+  {
+    id: "model-proposal", act: "Guard the action", title: "A tool call is a proposal",
+    line: "The model asks to refund order 4471. A server-side tool gateway loads the verified customer, finds the order, checks the amount and applies the refund policy. Only then can it contact payments. The model cannot approve its own proposal.",
+    note: "The gateway checks the customer, order and policy before it calls the payment service.",
+    more: "Offer a narrow refund operation with typed arguments rather than a general command runner. Keep the payment credential in the executing service. If a required check fails or is unavailable, the request stops without attempting the refund.",
+    about: "A trusted executor independently authorizes model-proposed operations. Narrow tools and fail-closed checks limit the consequences of a bad proposal.",
+    questions: ["Which checks belong in the tool gateway?", "What should happen when the permission check times out?"], terms: [],
+  },
+  {
+    id: "bind-approval", act: "Guard the action", title: "Approval belongs to one action",
+    line: "The store requires a person to approve refunds. Show the exact customer, order and amount. The server records approval for that proposal. If the agent changes the amount or destination afterward, the old approval cannot authorize the changed action.",
+    note: "Approval for order 4471 and $40 belongs to that exact proposal, not the next one.",
+    more: "Keep approval state on the server and verify it immediately before execution. Make approvals expire and prevent reuse where appropriate. An approval screen also needs enough context for the reviewer to understand the consequence.",
+    about: "Bind human approval to the precise action and its relevant parameters, then revalidate at execution. Changed parameters require a new decision.",
+    questions: ["Why is a generic Approve button insufficient?", "What if the amount changes after approval?"], terms: [],
+  },
+  {
+    id: "handle-output", act: "Guard the result", title: "Output becomes somebody else's input",
+    line: "The agent's reply reaches a browser. Displaying it as text and interpreting it as HTML are different operations. Use the framework's safe text rendering. If rich HTML is necessary, use a maintained sanitizer configured for the content you support.",
+    note: "A model's answer is still data. The next system decides how that data is interpreted.",
+    more: "Encoding depends on destination: HTML text, an attribute and a URL have different rules. Validate link schemes and destinations separately. Passing an input filter earlier does not make an answer safe to insert into any browser context.",
+    about: "Treat generated output as untrusted input to its consumer. Use safe text APIs, context-specific encoding, sanitization for permitted rich HTML, and appropriate URL validation.",
+    questions: ["Why doesn't input validation make output safe?", "How should a rich-text response be rendered?"], terms: [],
+  },
+  {
+    id: "layer-controls", act: "Understand the limits", title: "Give each layer a specific job",
+    line: "A filter can miss suspicious text, and a model can propose the wrong action. The application still checks ownership, approval and tool scope. Those controls protect the action even when earlier interpretation goes wrong. They do not guarantee that every explanation the model writes is correct.",
+    note: "Filters and prompts improve interpretation; independent checks control what the application can actually do.",
+    more: "A second model may help screen content, but its decision also has limits. Measure useful requests as well as harmful ones. Review new tools and data paths whenever the application changes; a control only protects the boundary where it runs.",
+    about: "Defense in depth gives distinct controls distinct jobs. Prompt-injection screening is fallible; independent authorization contains actions but does not ensure factual output.",
+    questions: ["What can still go wrong after the tool is constrained?", "Does adding a second model solve prompt injection?"], terms: [],
+  },
+  {
+    id: "follow-one-request", act: "Try the reasoning", title: "Trace the decision, end to end",
+    line: "Maria asks for a $40 refund on her order. The fields validate, ownership matches, and the reviewer approves the exact refund. Payments receives one authorized request. Now change only the order to another customer's: valid fields should still end at a denial.",
+    note: "Follow the same request through every boundary, then change one fact and predict the result.",
+    more: "Use fictional customers and a fake payment service. Compare an allowed refund, another customer's order, an altered approval and a reply containing markup. Each case exercises a different boundary, so one passing case cannot establish the others.",
+    about: "A local exercise traces allowed and denied requests through validation, authorization, approval, execution and rendering without real payments.",
+    questions: ["Which boundary rejects a valid request for another customer's order?", "What would prove that a changed approval cannot be reused?"], terms: [],
+  },
+];
+
+export const lesson: LessonContent = {
+  id: "trust-boundaries",
+  title: "Trust Boundaries",
+  description: "Follow untrusted data from a support ticket to a model, a tool and a browser. Learn which control belongs at each boundary.",
+  previewScene: "model-proposal",
+  context: `Intermediate follow-up to Handling Untrusted Input. This is a fictional store refund workflow, not a report of an incident. Maria owns order 4471 and asks for a $40 refund. The agent proposes actions; a separate server-side executor authorizes them. The store additionally requires human approval. Customer identity comes from a verified session, ownership from trusted storage, and approval is tied to exact parameters. Prompt labels, structured output and input filters help but do not guarantee prompt-injection resistance. Parameterized queries are an enforced separation specific to database APIs, not a promise about prompt syntax. Generated replies are untrusted at rendering. Examples and limits are illustrative, not universal refund policy. Explain the distinction between field validation, authorization and informed approval. Do not claim these controls make all model output reliable.`,
+  sources: [
+    { title: "OWASP: Prompt Injection Prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html" },
+    { title: "OWASP: Input Validation", url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" },
+    { title: "OWASP: Parameterized Queries", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" },
+    { title: "OWASP: AI Agent Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" },
+    { title: "OWASP: Safe Browser Output", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" },
+  ],
+  scenes,
+};

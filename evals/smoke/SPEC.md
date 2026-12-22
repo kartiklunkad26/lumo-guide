@@ -1,58 +1,67 @@
-# Smoke test spec: play every shipped lesson (M1)
+# Smoke test spec: core concepts and intermediate deep dives
 
-Owner: `evals` (what it checks). Status: built (`evals/smoke/lessons.spec.ts`, `chat.spec.ts`); run with `npm run smoke` from `app/`. `@playwright/test` pinned, Chromium via `npx playwright install chromium`.
-Run it by hand, locally, before every production deploy. CI is out of M1 scope, so don't wire it into CI.
+Owner: `evals`. Checks live in `lessons.spec.ts` and `chat.spec.ts`; `curriculum.ts` derives shipped journeys and prerequisite relationships from `content/curriculum.json` and the lesson registry. Run `npm run smoke` from `app/` before a production deploy. CI remains outside the current scope.
 
-## Scope
+## Scope and execution
 
-- Lessons (in journey order): `short-lived-credentials`, `prompt-injection`, `denial-of-wallet`, `least-privilege-for-coding-agents`, `agent-identity`.
-- Viewport: **desktop 1440×900 only.** The M1 launch gate is desktop only (founder, 2026-12-15); no mobile check gates launch. `npm run smoke` runs only the `desktop` and `desktop-dev` projects. The old mobile projects (iPhone 13 size, 390×844) run only with `SMOKE_MOBILE=1`; ignore their results.
-- 5 lessons on desktop = **5 playthroughs**. Report as `N/5`. Ship needs 5/5 plus every site check, check 13 on every lesson, and no `skip-13b` annotation (every lesson has at least one migrated, anchored scene).
-- Scope: only the 5 shipping lessons. Nothing here checks lessons that aren't shipping (Hashing, unbuilt journey topics).
-- Target: a production build, as close to the deploy as possible: `npm run build && npm start` (in `app/`).
-- Start every playthrough with empty `localStorage`.
-- Free: the smoke test must not spend AI Gateway credit. Mock `/api/chat` (see check 9); fail if a real request reaches it.
-- Wait on page state (scene title text, `aria-current`), never fixed sleeps. Fail a scene that takes more than 10 s to settle.
-- Layout: "Annotated Diagram" (`tickets/lesson-layout-option3.md`). The diagram and nav render once. A floating callout keeps an invisible measuring copy, so match the `h2` and the callout with visible-only locators.
+The suite covers ten shipped lessons in two independently ordered journeys:
 
-## Per playthrough (lesson × viewport)
+| Core security primitives | Intermediate deep dive |
+| --- | --- |
+| `short-lived-credentials` | `credential-lifecycle` |
+| `prompt-injection` | `trust-boundaries` |
+| `denial-of-wallet` | `budgets-and-backpressure` |
+| `least-privilege-for-coding-agents` | `permission-boundaries` |
+| `agent-identity` | `identity-and-delegation` |
 
-Scene titles, order and suggested questions come from the lesson's `content.ts`; don't hard-code copies.
+- Report desktop playthrough results as **N/10**, with **N/5 core** and **N/5 intermediate** when helpful. All ten playthroughs, per-lesson checks, site checks and ten mocked chat-send checks must pass.
+- The launch gate uses Chromium at **1440×900**. Diagram bounds checks use **1280×720**. Optional `SMOKE_MOBILE=1` adds Chromium with iPhone 13 viewport/touch settings (390×844), and 360×740 for bounds checks. Mobile results are informational under the existing desktop launch scope; report any problems found.
+- The config starts a production build on port 3310 with `VERCEL_ENV=production`, plus `next dev` on port 3311 for chat-send checks. It targets local servers, not the deployed website.
+- Hidden or unbuilt lessons, including Hashing, are outside the shipped journey suite.
+- Each test starts with a fresh browser context and empty local storage. Tests deliberately create saved progress where needed.
+- Chat requests are mocked so the suite does not spend model credits. Service workers are blocked. Chat checks compare observed requests with intercepted requests and fail on unexpected calls.
+- Wait for page state, scene titles and `aria-current`, using the configured ten-second expectation timeout rather than fixed sleeps.
+- A floating callout has an invisible measuring copy. Match scene headings and callouts using visible-only locators.
 
-1. **Loads.** `GET /lessons/<id>` returns 200. `h1` is the lesson title. The document title is `<title> · lumo.guide`.
-2. **Opens with the concept.** The first scene shown is the first scene in `content.ts`, its act is "The idea", and its `h2` is the concept term (for example "Prompt injection"), not an incident.
-3. **Every scene plays.** For each scene in order:
-   - The visible `h2` equals the scene's title, and the scene dot labelled `Go to scene: <title>` has `aria-current="step"`.
-   - The diagram is visible with a non-zero size.
-   - No uncaught page errors and no `console.error`.
-   - Click **Next →**.
-4. **Finishes.** On the last scene: "Lesson complete · saved in this browser" is visible. Lessons 1–4 show "Next lesson →" linking to the next journey lesson, and that page returns 200. Lesson 5's end-of-lesson link (if any) works.
-5. **Progress saved.** `localStorage["lumo.progress.v1"]` marks this lesson done.
-6. **Back works.** Back from the last scene shows the previous scene. ArrowLeft and ArrowRight move one scene.
-7. **Resume.** Reload partway through (after clearing the done flag): the page offers "You stopped at “<scene title>”", and accepting it opens that scene.
-8. **Deep link.** `/lessons/<id>?scene=<scene id>` for a middle scene opens that scene.
-9. **Chat is there and never moves the scene.** The chat sits behind an "Ask about this scene" button (a tab on the right edge on desktop). On each scene: the button is visible; opening it shows the panel (`#scene-chat`) with the intro "About this scene: <title>.", this scene's suggested questions as buttons, and the input labelled "Ask the guide a question" with focus on it; the scene (`h2`, `aria-current`) hasn't changed; "Close chat" hides the panel; the scene and URL still haven't changed.
-   Sending (in `chat.spec.ts`, against `next dev`: BotID only skips its browser challenge in development, and its script can't load on a production build served outside Vercel): on one middle scene, open the chat, mock `POST /api/chat` to return a fixed short text stream, click a suggested question, and check that the mocked reply appears and the `h2`, `aria-current` and URL haven't changed. Close the chat (scene unchanged), reopen it, and the reply is still there.
+## Per-lesson checks
 
-## Site checks (once, desktop, production build)
+Scene titles, order and suggested questions come from each lesson's `content.ts`.
 
-10. **Old URLs redirect.** Each old slug returns a 308 to its new slug: `the-key-that-never-expires` → `short-lived-credentials`, `instructions-hiding-in-the-data` → `prompt-injection`, `the-agent-with-your-keys` → `least-privilege-for-coding-agents`, `who-is-this-agent` → `agent-identity`.
-11. **Home page.** The journey lists the 5 lessons in order, each link returns 200.
-12. **Budget numbers match.** No scene in `denial-of-wallet` (visible text including the expanded "Read more" text, and the diagram) shows `$10` a month. The "This site does it too" scene shows $25 a month and $1 a day. (`engineer` fixed the diagram on 2026-12-15; expected to pass.)
+1. **Page and foundation load.** `/lessons/<id>` returns 200, the H1 matches the lesson title, and the document title is `<title> · lumo.guide`. Each intermediate lesson links to its matching beginner lesson through “Review core concept: <title>”.
+2. **Concept first.** The first scene is the first content scene, with act “The idea”, its expected heading and the active scene dot.
+3. **Every scene plays.** Check the visible heading, current scene dot, and a visible diagram with nonzero dimensions before advancing with “Next →”. Intermediate scenes must show the complete explanation from `scene.line`, including its definitions; supplementary detail remains behind “Read more”. Open and close the chat panel on every scene. Assert no page or console errors. Optional mobile runs also check for horizontal page overflow.
+4. **Completion and navigation.** The final scene shows “Lesson complete · saved in this browser”. Within each journey, “Next lesson →” points to the next lesson and that page returns 200. At the end of a journey, “All lessons →” returns to its section: `/#journey` for core or `/#intermediate` for deep dives. Every core completion links to its matching intermediate lesson through “Go deeper: <title> →”. For each intermediate lesson, expand “Sources and further reading”, require at least one source, and verify source labels and URLs against the lesson data.
+5. **Saved completion.** The completed lesson's own entry in `localStorage["lumo.progress.v1"]` has `done: true`.
+6. **Back and keyboard navigation.** Back from the final scene reaches the preceding scene. Desktop ArrowRight and ArrowLeft advance and return correctly.
+7. **Resume.** After visiting the third scene, reload and accept “Continue →” from the resume offer; the same scene becomes current.
+8. **Scene deep links.** Opening `?scene=<id>` for a middle scene selects that scene directly.
+9. **Chat preserves the lesson.** On each scene, “Ask about this scene” opens `#scene-chat` with the expected scene introduction, suggested questions and focused input. Closing leaves the scene and URL unchanged. In `chat.spec.ts`, one middle-scene question per lesson receives exactly one mocked reply; the heading, scene dot and URL remain unchanged, and reopening chat preserves the reply. Chat-send checks use the development server because BotID's production challenge is not available on the local production server.
 
-## Callout checks (per lesson)
+## Site and cross-journey checks
 
-13. **Callout and Read more.**
-   a. On the first scene with "Read more" text (`more` once migrated, else the legacy `callout`): that text isn't in the page, the "Read more" button has `aria-expanded="false"`; clicking shows the text and "Show less" (`aria-expanded="true"`); clicking again removes it.
-   b. On the first migrated scene with an `anchor` (and no `placement: "dock"`): exactly one visible callout, `data-callout-card="float"`, showing the `note`, with its box inside the stage. The anchor id is in that lesson's `anchors.ts`. If a lesson has no such scene yet, the test records a `skip-13b` annotation instead of failing; a skip means "not migrated" and blocks ship.
-   Not checked by code: that the callout points at the right element and covers nothing important. That's the manual check in the ticket (§8).
+10. **Existing lesson redirects.** Four renamed lesson URLs return HTTP 308 to their retained slugs: `the-key-that-never-expires` → `short-lived-credentials`, `instructions-hiding-in-the-data` → `prompt-injection`, `the-agent-with-your-keys` → `least-privilege-for-coding-agents`, and `who-is-this-agent` → `agent-identity`.
+11. **Both levels on home.** Core and intermediate sections each list their five lessons in curriculum order, and all ten lesson routes return 200. “Production readiness” is absent.
+12. **Existing budget example.** The beginner `denial-of-wallet` lesson contains no obsolete `$10 a month` claim, including expanded explanations and diagram text. Its “This site does it too” scene still shows the configured $25 monthly and $1 daily figures. The intermediate lesson's fictional credit example is separate from these site settings.
 
-## Not covered here
+Additional integration checks:
 
-- Answer quality of the chat: that's the chat golden set (`npm run eval:chat`).
-- Visual design and lesson content quality: the lesson quality rubric (not built yet).
-- Phones and mobile layouts: out of scope for M1 (founder, 2026-12-15). Browsers other than Chromium aren't covered.
+- **Independent progress:** completing one core lesson changes only the core counter. Completing the corresponding deep dive changes the intermediate counter too. Both survive reload, and “Clear all lesson progress” clears both.
+- **Retired checklist URL:** `/readiness` returns HTTP 307 with `Location: /#intermediate`.
 
-## To build it
+Checks 10–12 run once on desktop. Progress and readiness-redirect checks also run in the optional mobile lesson project.
 
-Needs `@playwright/test` as a dev dependency (dependency change, so `platform` reviews), a `playwright.config.ts` with the two viewports and a `webServer` running the production build, and a `test:smoke` script. If that can't be approved in time, run checks 1–12 by hand on the preview URL and record the result in `QUALITY.md`.
+## Callouts, bounds and screenshots
+
+13. **Read more and placement.** Expand and collapse the first available explanation in every lesson, checking content and `aria-expanded`. On desktop, each core lesson must have an anchored scene: its anchor label exists, exactly one visible callout floats, and its box stays inside the diagram. Intermediate lessons may intentionally use docked explanations to keep detailed diagrams unobstructed; when no anchored scene exists, the test requires a docked callout. An absent core anchor fails rather than producing an allowed skip.
+
+The diagram-bounds test checks core `cold-open`, `side-by-side` and `how-to` overlays where present. Visible paragraphs, lists and tables must fit inside the frame; expanding “Read more” on `cold-open` must preserve frame width. For every intermediate scene, every SVG text element must remain inside the SVG bounds. Both paths check that the page has no horizontal overflow.
+
+Each intermediate playthrough saves a full-page screenshot of its middle scene as `intermediate-scene.png` in that test's output directory. The config retains traces on failure. Inspect screenshots before delivery: text-inside-frame assertions do not establish legibility, meaningful diagrams, absence of overlap or accurate teaching. They also do not prove that a floating callout points at the correct object.
+
+## Limits of this suite
+
+- Source-link checks verify rendered URLs, not external site availability or accuracy of the lesson's interpretation.
+- Chat is mocked; answer quality and live provider behavior require separate evaluation (`npm run eval:chat`).
+- Passing bounds checks is not a complete visual, accessibility or content-quality review. Mobile typography still requires inspection when mobile support is claimed.
+- A local production build does not prove Vercel deployed the intended commit. Verify deployment metadata and the live site separately.
+- Browser engines other than Chromium are not covered.

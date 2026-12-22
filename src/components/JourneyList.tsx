@@ -26,7 +26,7 @@ export function JourneyList({ lessons }: { lessons: Row[] }) {
         </p>
         {anyProgress && (
           <button onClick={clearProgress} className="text-slate-600 hover:text-(--lumo-accent) hover:underline">
-            Clear my progress
+            Clear all lesson progress
           </button>
         )}
       </div>
@@ -56,6 +56,7 @@ export function JourneyList({ lessons }: { lessons: Row[] }) {
                   <h3 className={`font-semibold ${l.live ? "text-(--lumo-ink)" : "text-slate-600"}`}>{l.title}</h3>
                   <span className="text-xs font-medium text-[#355b50]">{LEVEL_LABEL[l.level]}</span>
                 </div>
+                {l.prerequisiteTitle && <p className="mt-1 text-xs font-medium text-[#355b50]">Builds on {l.prerequisiteTitle}</p>}
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">{l.promise}</p>
               </div>
               <span className="col-start-2 text-sm sm:col-start-3 sm:text-right">

@@ -34,5 +34,7 @@ export type LessonContent = {
   previewScene: string;
   /** The facts the chat guide must stay consistent with. */
   context: string;
+  /** Primary references for the lesson's explanations. */
+  sources?: { title: string; url: string }[];
   scenes: Scene[];
 };

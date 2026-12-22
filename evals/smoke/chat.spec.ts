@@ -3,13 +3,7 @@
 // development; a production build served outside Vercel can't load BotID's script.
 // /api/chat is mocked in the browser; a request that isn't mocked fails the test.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { lesson as agentIdentity } from "../../src/lessons/agent-identity/content";
-import { lesson as denialOfWallet } from "../../src/lessons/denial-of-wallet/content";
-import { lesson as leastPrivilege } from "../../src/lessons/least-privilege-for-coding-agents/content";
-import { lesson as promptInjection } from "../../src/lessons/prompt-injection/content";
-import { lesson as shortLived } from "../../src/lessons/short-lived-credentials/content";
-
-const SHIPPING = [shortLived, promptInjection, denialOfWallet, leastPrivilege, agentIdentity];
+import { SHIPPING } from "./curriculum";
 const MOCK_REPLY = "Mocked reply from the smoke test.";
 const visible = (l: Locator) => l.filter({ visible: true });
 

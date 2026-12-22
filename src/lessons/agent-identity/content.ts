@@ -136,10 +136,10 @@ const scenes: Scene[] = [
     id: "no-key-at-all",
     act: "Act 3 · The fix",
     title: "Better still: no key to copy",
-    line: "Where a service supports it, let the platform vouch for each agent and hand out short-lived credentials, like the badge in Short-Lived Credentials. Your cloud and AI gateway can work this way today.",
+    line: "Where a service supports it, let the platform vouch for each agent and hand out short-lived credentials, like the badge in Credential Management. Your cloud and AI gateway can work this way today.",
     callout: "Named keys are the step you can take with Stripe now. Platform identity is where it's heading.",
     note: "Better still, the platform vouches for each agent and issues [short-lived](term:short-lived) credentials, so there's no key to copy.",
-    more: "That's [workload identity](term:workload-identity), like the signed badge in Short-Lived Credentials. Your cloud provider and Vercel's AI Gateway support it today. Stripe doesn't, so named restricted keys are the step to take there.",
+    more: "That's [workload identity](term:workload-identity), like the signed badge in Credential Management. Your cloud provider and Vercel's AI Gateway support it today. Stripe doesn't, so named restricted keys are the step to take there.",
     anchor: "platform-identity-node",
     placement: "left",
     about: "Beyond named keys: workload identity per agent via platform OIDC and short-lived credentials, available today for cloud providers and AI gateways.",
@@ -173,13 +173,13 @@ export const lesson: LessonContent = {
   description: "When four agents share one Stripe key, you can't tell which made the coupons or stop it without stopping checkout. Give each agent its own identity.",
   previewScene: "see-and-stop",
   context: `The concept: agent identity means each agent (a kind of non-human identity) proves who it is with its own credential, so you can see what it did, limit it to its job and revoke it without touching anything else. OWASP's Non-Human Identities Top 10 lists sharing one identity across multiple applications or components as NHI9:2025. The lesson opens with this concept, then the example below (illustrative, not a real incident).
-The story: the online store's live Stripe secret key (sk_live_…4f2a) is used by four things: checkout, the support agent (refunds), a marketing agent (creates discount codes) and the coding agent (in .env, from Least Privilege for Coding Agents). Forty 100%-off coupons appear overnight.
+The story: the online store's live Stripe secret key (sk_live_…4f2a) is used by four things: checkout, the support agent (refunds), a marketing agent (creates discount codes) and the coding agent (in .env, from Least Privilege). Forty 100%-off coupons appear overnight.
 - Shared credentials break three things: attribution (Stripe's log shows which key made each request, not which program held it), containment, and scope (every holder gets the key's full power: charges, refunds, coupons, customer data). A name added to a request is not proof; anything holding the key can claim any name.
 - Containment, precisely: in the Stripe Dashboard you "Rotate" a key (older docs and tutorials say "roll"). Rotation creates a new key and lets the old one keep working for up to 7 days so you can update your code without downtime. That grace period would also keep the misbehaving agent working, so to cut it off you rotate with expiration "Now" (or expire the key), and every holder stops at once, checkout included, until checkout is updated with the new key.
 - Non-human identities (API keys, service accounts, bots, agents) already outnumber people in most organizations.
 - The practical fix with Stripe today: one restricted API key per holder, named after it and limited to its job (support: refunds; marketing: coupons; coding agent: test mode only; checkout: its own key). Store each as a secret. Limits like a maximum refund amount must be enforced in your own code, since Stripe's key permissions are per resource, not per amount.
-- Better where supported: workload identity per agent, where the platform an agent runs on issues a signed OIDC token that's exchanged for short-lived, scoped credentials (as in Short-Lived Credentials). Cloud providers and AI gateways such as Vercel's support this today; Stripe doesn't offer it, so named restricted keys are the step to take there.
+- Better where supported: workload identity per agent, where the platform an agent runs on issues a signed OIDC token that's exchanged for short-lived, scoped credentials (as in Credential Management). Cloud providers and AI gateways such as Vercel's support this today; Stripe doesn't offer it, so named restricted keys are the step to take there.
 - Don't speculate about why the marketing agent made the coupons; prompt injection or a bad instruction are both plausible.
-- The next lesson (Delegated Access) covers an agent acting for a specific customer.`,
+- The intermediate deep dive, Identity and Delegation, covers an agent acting for a specific customer.`,
   scenes,
 };
