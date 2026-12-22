@@ -13,7 +13,7 @@ export default function Skills() {
       <div className="mx-auto max-w-5xl px-6 pb-24">
         <nav aria-label="Main navigation" className="flex flex-wrap items-center justify-between gap-4 border-b border-[#c9cec6] py-6">
           <Link href="/" className="text-xl font-semibold tracking-tight"><span className="mr-2 inline-block h-4 w-4 rounded-full bg-amber-400" />lumo.guide</Link>
-          <Link href="/#journey" className="text-sm font-medium hover:underline">Explore lessons →</Link>
+          <Link href="/learn#journey" className="text-sm font-medium hover:underline">Explore lessons →</Link>
         </nav>
         <header className="py-12 sm:py-16">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#355b50]">Skills for your coding assistant</p>

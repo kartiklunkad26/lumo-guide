@@ -142,7 +142,7 @@ for (const lesson of SHIPPING) {
       } else {
         const link = visible(page.getByRole("link", { name: "All lessons →" }));
         await expect(link, "4. end-of-journey link").toHaveAttribute("href", journey.href);
-        expect((await request.get("/")).status(), "4. home loads").toBe(200);
+        expect((await request.get("/learn")).status(), "4. learning directory loads").toBe(200);
       }
       const deeper = INTERMEDIATE.find(l => foundationFor(l.id)?.id === lesson.id);
       if (deeper) {
@@ -318,11 +318,11 @@ test.describe("site", () => {
     }
   });
 
-  test("11: home page lists both levels in order", async ({ page, request }) => {
+  test("11: learning page lists both levels in order", async ({ page, request }) => {
     const errors = collectErrors(page);
-    expect((await page.goto("/"))?.status(), "11. home status").toBe(200);
+    expect((await page.goto("/learn"))?.status(), "11. learning directory status").toBe(200);
     for (const journey of JOURNEYS) {
-      const section = page.locator(journey.href.replace("/", ""));
+      const section = page.locator(journey.href.replace("/learn", ""));
       const hrefs = await section.locator("a[href^='/lessons/']").evaluateAll(as => as.map(a => a.getAttribute("href")));
       expect(hrefs, `11. ${journey.name} order`).toEqual(journey.lessons.map(l => `/lessons/${l.id}`));
     }
@@ -357,12 +357,12 @@ test("core and intermediate progress persist independently", async ({ page }) =>
   const deeper = INTERMEDIATE[0];
   await page.goto(`/lessons/${core.id}?scene=${core.scenes.at(-1)!.id}`);
   await expect(page.getByText("Lesson complete · saved in this browser")).toBeVisible();
-  await page.goto("/");
+  await page.goto("/learn");
   await expect(page.locator("#journey").getByText("1 of 5", { exact: true })).toBeVisible();
   await expect(page.locator("#intermediate").getByText("0 of 5", { exact: true })).toBeVisible();
   await page.goto(`/lessons/${deeper.id}?scene=${deeper.scenes.at(-1)!.id}`);
   await expect(page.getByText("Lesson complete · saved in this browser")).toBeVisible();
-  await page.goto("/");
+  await page.goto("/learn");
   await page.reload();
   await expect(page.locator("#journey").getByText("1 of 5", { exact: true })).toBeVisible();
   await expect(page.locator("#intermediate").getByText("1 of 5", { exact: true })).toBeVisible();
@@ -374,5 +374,19 @@ test("core and intermediate progress persist independently", async ({ page }) =>
 test("retired readiness URL leads to the intermediate program", async ({ request }) => {
   const response = await request.get("/readiness", { maxRedirects: 0 });
   expect(response.status()).toBe(307);
-  expect(response.headers().location).toBe("/#intermediate");
+  expect(response.headers().location).toBe("/learn#intermediate");
+});
+
+
+test("product tour leads to the workspace and preserves learning bookmarks", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Security that keeps up");
+  await page.getByRole("tab", { name: "History" }).click();
+  await expect(page.locator("#view-history")).toBeVisible();
+  await page.getByRole("link", { name: "Connect your repo" }).first().click();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Bring your project");
+  await page.goto("/#journey");
+  await expect(page).toHaveURL(/\/learn#journey$/);
+  await expect(page.locator("#journey")).toBeVisible();
 });

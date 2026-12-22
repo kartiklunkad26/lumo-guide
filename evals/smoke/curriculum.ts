@@ -3,7 +3,7 @@ import { getLesson } from "../../src/lessons";
 
 export const JOURNEYS = curriculum.journeys.map(journey => ({
   ...journey,
-  href: journey.id === "core-security-primitives" ? "/#journey" : "/#intermediate",
+  href: journey.id === "core-security-primitives" ? "/learn#journey" : "/learn#intermediate",
   lessons: journey.topics.map(getLesson),
 }));
 

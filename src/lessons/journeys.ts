@@ -29,7 +29,7 @@ function toJourney(j: (typeof curriculum.journeys)[number]): Journey {
   return {
     id: j.id,
     name: j.name,
-    href: j.id === "core-security-primitives" ? "/#journey" : "/#intermediate",
+    href: j.id === "core-security-primitives" ? "/learn#journey" : "/learn#intermediate",
     for: j.for,
     outcome: j.outcome,
     lessons: j.topics.map((id) => {

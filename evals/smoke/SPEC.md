@@ -30,7 +30,7 @@ Scene titles, order and suggested questions come from each lesson's `content.ts`
 1. **Page and foundation load.** `/lessons/<id>` returns 200, the H1 matches the lesson title, and the document title is `<title> · lumo.guide`. Each intermediate lesson links to its matching beginner lesson through “Review core concept: <title>”.
 2. **Concept first.** The first scene is the first content scene, with act “The idea”, its expected heading and the active scene dot.
 3. **Every scene plays.** Check the visible heading, current scene dot, and a visible diagram with nonzero dimensions before advancing with “Next →”. Intermediate scenes must show the complete explanation from `scene.line`, including its definitions; supplementary detail remains behind “Read more”. Open and close the chat panel on every scene. Assert no page or console errors. Optional mobile runs also check for horizontal page overflow.
-4. **Completion and navigation.** The final scene shows “Lesson complete · saved in this browser”. Within each journey, “Next lesson →” points to the next lesson and that page returns 200. At the end of a journey, “All lessons →” returns to its section: `/#journey` for core or `/#intermediate` for deep dives. Every core completion links to its matching intermediate lesson through “Go deeper: <title> →”. For each intermediate lesson, expand “Sources and further reading”, require at least one source, and verify source labels and URLs against the lesson data.
+4. **Completion and navigation.** The final scene shows “Lesson complete · saved in this browser”. Within each journey, “Next lesson →” points to the next lesson and that page returns 200. At the end of a journey, “All lessons →” returns to its section: `/learn#journey` for core or `/learn#intermediate` for deep dives. Every core completion links to its matching intermediate lesson through “Go deeper: <title> →”. For each intermediate lesson, expand “Sources and further reading”, require at least one source, and verify source labels and URLs against the lesson data.
 5. **Saved completion.** The completed lesson's own entry in `localStorage["lumo.progress.v1"]` has `done: true`.
 6. **Back and keyboard navigation.** Back from the final scene reaches the preceding scene. Desktop ArrowRight and ArrowLeft advance and return correctly.
 7. **Resume.** After visiting the third scene, reload and accept “Continue →” from the resume offer; the same scene becomes current.
@@ -40,13 +40,13 @@ Scene titles, order and suggested questions come from each lesson's `content.ts`
 ## Site and cross-journey checks
 
 10. **Existing lesson redirects.** Four renamed lesson URLs return HTTP 308 to their retained slugs: `the-key-that-never-expires` → `short-lived-credentials`, `instructions-hiding-in-the-data` → `prompt-injection`, `the-agent-with-your-keys` → `least-privilege-for-coding-agents`, and `who-is-this-agent` → `agent-identity`.
-11. **Both levels on home.** Core and intermediate sections each list their five lessons in curriculum order, and all ten lesson routes return 200. “Production readiness” is absent.
+11. **Both levels on the learning page.** Core and intermediate sections each list their five lessons in curriculum order, and all ten lesson routes return 200. “Production readiness” is absent.
 12. **Existing budget example.** The beginner `denial-of-wallet` lesson contains no obsolete `$10 a month` claim, including expanded explanations and diagram text. Its “This site does it too” scene still shows the configured $25 monthly and $1 daily figures. The intermediate lesson's fictional credit example is separate from these site settings.
 
 Additional integration checks:
 
 - **Independent progress:** completing one core lesson changes only the core counter. Completing the corresponding deep dive changes the intermediate counter too. Both survive reload, and “Clear all lesson progress” clears both.
-- **Retired checklist URL:** `/readiness` returns HTTP 307 with `Location: /#intermediate`.
+- **Retired checklist URL:** `/readiness` returns HTTP 307 with `Location: /learn#intermediate`.
 
 Checks 10–12 run once on desktop. Progress and readiness-redirect checks also run in the optional mobile lesson project.
 

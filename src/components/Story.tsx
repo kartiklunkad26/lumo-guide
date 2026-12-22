@@ -277,7 +277,7 @@ export function Story({ lesson, journey }: { lesson: LessonContent; journey: Jou
             </Link>
           ) : (
             <Link
-              href={journey?.href ?? "/#journey"}
+              href={journey?.href ?? "/learn#journey"}
               className="flex h-11 min-w-[88px] items-center justify-center rounded-lg whitespace-nowrap bg-(--lumo-accent) px-3 lg:px-4 font-medium text-white hover:brightness-125 lg:min-w-28"
             >
               All lessons →
@@ -369,7 +369,7 @@ function Finished({ journey, lesson }: { journey: JourneyContext | null; lesson:
           </p>
         )
       ) : (
-        <Link href={journey?.deepDive ? "/#intermediate" : journey?.href ?? "/#journey"} className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
+        <Link href={journey?.deepDive ? "/learn#intermediate" : journey?.href ?? "/learn#journey"} className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
           {journey?.deepDive ? "Explore intermediate deep dives →" : "Explore more lessons →"}
         </Link>
       )}

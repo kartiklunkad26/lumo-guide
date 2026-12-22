@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
         destination: `/lessons/${to}`,
         permanent: true,
       }));
-    return [...lessons, { source: "/readiness", destination: "/#intermediate", permanent: false }];
+    return [...lessons, { source: "/readiness", destination: "/learn#intermediate", permanent: false }];
   },
   turbopack: {
     rules: {
