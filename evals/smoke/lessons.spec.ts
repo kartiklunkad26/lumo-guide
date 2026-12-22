@@ -14,7 +14,7 @@ const BY_ID: Record<string, LessonContent> = Object.fromEntries(
   [shortLived, promptInjection, denialOfWallet, leastPrivilege, agentIdentity].map((l) => [l.id, l]),
 );
 // The 5 shipping lessons, in journey order.
-const JOURNEY = curriculum.journeys.find((j) => j.id === "agent-security-readiness")!;
+const JOURNEY = curriculum.journeys.find((j) => j.id === "core-security-primitives")!;
 const SHIPPING = JOURNEY.topics.filter((id) => id in BY_ID).map((id) => BY_ID[id]);
 
 const OLD_SLUGS: Record<string, string> = {
@@ -314,4 +314,24 @@ test.describe("site", () => {
     }
     expect(chat.mocked, "no chat requests").toBe(0);
   });
+});
+
+test("readiness answers persist separately from lesson progress", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Launch checklist →" }).click();
+  await expect(page).toHaveURL(/\/readiness$/);
+  await expect(page.getByRole("group")).toHaveCount(5);
+  const lessonProgress = await page.evaluate(() => {
+    const saved = JSON.stringify({ "agent-identity": { seen: [], last: "", done: true, updatedAt: 1 } });
+    localStorage.setItem("lumo.progress.v1", saved);
+    return saved;
+  });
+  await page.getByLabel("Needs a fix", { exact: true }).first().check();
+  await page.getByLabel("Verified", { exact: true }).last().check();
+  await page.reload();
+  await expect(page.getByText("2 of 5 reviewed · 1 verified")).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Reset checklist" }).click();
+  await expect(page.getByText("0 of 5 reviewed · 0 verified")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("lumo.progress.v1"))).toBe(lessonProgress);
 });

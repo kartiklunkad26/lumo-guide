@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "lumo.guide",
-  description: "Visual security lessons for people who build with AI",
+  description: "Visual security lessons and a five-question production checklist for builders",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -361,8 +361,8 @@ function Finished({ journey }: { journey: JourneyContext | null }) {
           </p>
         )
       ) : (
-        <Link href="/#journey" className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
-          Back to all lessons →
+        <Link href="/readiness" className="mt-2 block font-semibold text-(--lumo-ink) hover:underline">
+          Apply what you learned · Production readiness →
         </Link>
       )}
     </div>

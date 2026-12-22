@@ -22,7 +22,7 @@ export function JourneyList({ lessons }: { lessons: Row[] }) {
           <span className="font-medium text-(--lumo-accent)">
             {done} of {live.length}
           </span>{" "}
-          lessons completed · {lessons.length - live.length} more coming
+          lessons completed{lessons.length > live.length && ` · ${lessons.length - live.length} more coming`}
         </p>
         {anyProgress && (
           <button onClick={clearProgress} className="text-slate-600 hover:text-(--lumo-accent) hover:underline">

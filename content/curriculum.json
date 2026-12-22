@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-22",
   "levels": [
     {
       "id": "beginner",
@@ -89,16 +89,18 @@
   ],
   "journeys": [
     {
-      "id": "agent-security-readiness",
-      "name": "Agent security readiness",
-      "for": "New builders putting an AI agent in front of real users",
-      "outcome": "Your agent holds no long-lived keys, can't be talked into damage, leaks or runaway bills, and has an identity you can see, limit and stop.",
+      "id": "core-security-primitives",
+      "name": "Core security primitives",
+      "for": "People building websites, apps and AI agents",
+      "outcome": "Learn five security principles through the example of an online store and its AI support agent.",
       "topics": [
         "short-lived-credentials",
         "prompt-injection",
         "denial-of-wallet",
         "least-privilege-for-coding-agents",
-        "agent-identity",
+        "agent-identity"
+      ],
+      "plannedTopics": [
         "delegated-access",
         "output-handling",
         "mcp-tool-poisoning",
