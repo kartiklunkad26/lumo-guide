@@ -17,6 +17,11 @@ export default function Readiness() {
         <h1 className="mt-3 text-5xl font-semibold tracking-tight">Production readiness</h1>
         <p className="mt-5 text-lg leading-relaxed text-slate-700">Review one project at a time. Mark a check verified only after you’ve tested it. If private data or credentials are exposed, restrict access immediately.</p>
         <Checklist items={checks.map(check => ({...check, lessonTitle: getLesson(check.lesson).title}))} />
+        <div className="mt-8 rounded-xl bg-(--lumo-panel-2) p-6">
+          <h2 className="text-xl font-semibold">Start with an inspection of your code.</h2>
+          <p className="mt-2 leading-relaxed text-slate-700">Use the Inspect my app skill in your coding assistant to find practical fixes and learn the principles behind them.</p>
+          <Link href="/skills/repo-readiness" className="mt-4 inline-block font-semibold underline underline-offset-4">Get the skill →</Link>
+        </div>
       </div>
     </main>
   );

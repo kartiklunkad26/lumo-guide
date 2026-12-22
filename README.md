@@ -17,6 +17,8 @@ Right now the scope is focused on simple security lessons that are visually easy
 
 - `src/app/page.tsx`: Core security primitives and saved lesson progress
 - `src/app/readiness/page.tsx`: Production readiness checklist with separate local progress
+- `src/app/skills/`: Public skill directory and the Inspect my app setup guide
+- `skills/repo-readiness/`: Canonical skill instructions, references and report template
 - `src/lessons/<lesson>/content.ts`: a lesson's scenes, key terms and chat context · `Canvas.tsx`: its animated diagram
 - `src/lessons/index.ts` and `canvases.ts`: the lesson registry · `src/app/lessons/<lesson>/page.tsx`: one page per lesson
 - `src/components/Story.tsx`: the lesson layout (Brief, diagram, chat) · `src/components/canvas/kit.tsx`: shared diagram pieces
@@ -33,6 +35,12 @@ npm run dev
 ```
 
 Deep-link to any scene with `?scene=<id>`.
+
+## Security skills
+
+[Inspect my app](https://lumo.guide/skills/repo-readiness) helps builders inspect mobile apps, websites and AI agents in their coding assistant. Download the complete skill folder from the website or use the source in `skills/repo-readiness/`.
+
+After editing a skill, run `python3 scripts/package-skills.py` and commit the updated source and `public/downloads/repo-readiness.zip` together. Packaging uses only Python's standard library and is a local release step; the site build serves the committed archive. See [skills/README.md](skills/README.md).
 
 ## License
 

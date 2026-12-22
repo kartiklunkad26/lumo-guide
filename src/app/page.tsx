@@ -22,7 +22,10 @@ export default function Home() {
       <div className="mx-auto max-w-5xl px-6 pb-24">
         <nav className="flex items-center justify-between border-b border-[#c9cec6] py-6">
           <span className="text-xl font-semibold tracking-tight"><span className="mr-2 inline-block h-4 w-4 rounded-full bg-amber-400" />lumo.guide</span>
-          <Link href="/readiness" className="text-sm font-medium hover:underline">Launch checklist →</Link>
+          <div className="flex items-center gap-5 text-sm font-medium">
+            <Link href="/skills" className="hover:underline">Skills</Link>
+            <Link href="/readiness" className="hover:underline">Launch checklist →</Link>
+          </div>
         </nav>
         <header className="py-10 sm:py-14">
           <h1 className="max-w-3xl text-5xl font-semibold leading-[1.05] tracking-[-0.05em] sm:text-6xl">Security for builders</h1>
@@ -42,6 +45,14 @@ export default function Home() {
             <span className="mt-auto font-semibold">Start the checklist →</span>
           </Link>
         </div>
+        <section aria-labelledby="skill-heading" className="mt-5 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#c9cec6] bg-(--lumo-panel) p-7">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#355b50]">Apply it to your own code</p>
+            <h2 id="skill-heading" className="mt-3 text-2xl font-semibold tracking-tight">Inspect my app</h2>
+            <p className="mt-2 leading-relaxed text-slate-700">Get practical security fixes for your mobile app, website or AI agent, with explanations and checks. Start directly in your coding assistant.</p>
+          </div>
+          <Link href="/skills/repo-readiness" className="rounded-lg bg-(--lumo-accent) px-5 py-3 font-semibold text-white hover:bg-[#285752]">Get the skill →</Link>
+        </section>
         <section id="journey" className="mt-12 scroll-mt-6 border-t border-[#c9cec6] pt-8">
           <h2 className="text-3xl font-semibold tracking-tight">{core.name}</h2>
           <JourneyList lessons={rows} />
