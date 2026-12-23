@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as gh from "@/lib/github";
 
-function go(status = "") {
+function go(status = "", path = "/workspace") {
   const response = NextResponse.redirect(
-    new URL("/workspace" + (status ? "?status=" + status : ""), gh.origin!),
+    new URL(path + (status ? "?status=" + status : ""), gh.origin!),
     303,
   );
   response.headers.set("Cache-Control", "private, no-store");
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest, { params }: Context) {
       repository,
       branch: String(form.get("branch") ?? "").trim(),
     });
-    return go("saved");
+    return go("connected", "/dashboard");
   } catch (e) {
     return go(
       e instanceof gh.Expired

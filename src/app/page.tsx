@@ -889,6 +889,7 @@ export default function Tour() {
               <p>Security that keeps up with what you build.</p>
               <nav aria-label="Footer">
                 <a href="#understand">Platform</a>
+                <a href="/dashboard">Dashboard</a>
                 <a href="/skills">Skills</a>
                 <a href="/learn">Learn</a>
               </nav>

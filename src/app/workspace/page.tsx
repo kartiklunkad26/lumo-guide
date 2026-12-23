@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import * as gh from "@/lib/github";
 export const metadata = {
@@ -16,13 +17,16 @@ const messages: Record<string, string> = {
   failed: "We couldn’t finish that request. Try again or check GitHub access.",
   expired: "Your session ended. Sign in again to continue.",
   missing: "Check your repository permissions and branch name, then try again.",
-  saved: "Project saved.",
+  access: "Check your repository and branch to reopen the dashboard.",
   disconnected:
     "Project disconnected. You can also remove the app in GitHub settings.",
 };
 function Account({ expired = false }) {
   return (
     <>
+      <p className="text-xs font-semibold uppercase tracking-widest">
+        Step 1 of 2 · Account
+      </p>
       <h1 className="text-4xl font-semibold tracking-tight">
         Bring your project to Lumo.
       </h1>
@@ -54,10 +58,14 @@ function Account({ expired = false }) {
     </>
   );
 }
-type Query = Promise<{ status?: string; setup_action?: string }>;
-async function Dashboard({ query }: { query: Query }) {
+type Query = Promise<{
+  status?: string;
+  setup_action?: string;
+  manage?: string;
+}>;
+async function Connection({ query }: { query: Query }) {
   const sid = (await cookies()).get("lumo_session")?.value;
-  const { setup_action } = await query;
+  const { setup_action, manage, status } = await query;
   let auth;
   try {
     auth = await gh.session(sid);
@@ -67,12 +75,14 @@ async function Dashboard({ query }: { query: Query }) {
   }
   if (!auth) return <Account expired={Boolean(sid)} />;
   const { user, token } = auth;
-  let saved,
-    repos: Awaited<ReturnType<typeof gh.repositories>> | undefined = undefined,
+  const saved = await gh.project(user).catch(() => null);
+  if (saved === null) return <Retry />;
+  if (saved && !manage && !setup_action && !status) redirect("/dashboard");
+  let repos: Awaited<ReturnType<typeof gh.repositories>> | undefined =
+      undefined,
     active,
     branchOk = false;
   try {
-    saved = await gh.project(user);
     repos = await gh.repositories(token);
     active = saved && gh.match(repos, saved);
     if (active) {
@@ -91,7 +101,20 @@ async function Dashboard({ query }: { query: Query }) {
           <button className="cursor-pointer underline">Sign out</button>
         </form>
       </div>
-      <h1 className="text-4xl font-semibold tracking-tight">Your project</h1>
+      {!saved && (
+        <p className="text-xs font-semibold uppercase tracking-widest">
+          Step 2 of 2 · Repository
+        </p>
+      )}
+      <h1 className="text-4xl font-semibold tracking-tight">
+        {saved ? "Manage connection" : "Connect your first project"}
+      </h1>
+      {!saved && (
+        <p>
+          Your GitHub account is linked. Choose a repository and confirm the
+          branch to finish setup and open your dashboard.
+        </p>
+      )}
       {setup_action === "request" && (
         <p role="status">
           Waiting for your organization’s approval. Refresh this page after an
@@ -106,13 +129,9 @@ async function Dashboard({ query }: { query: Query }) {
                 {active.full_name}
               </h2>
               <p className="break-all">Connected · {saved.branch}</p>
-              <p>
-                Hosted assessments are coming. For now,{" "}
-                <Link href="/skills/repo-readiness" className="underline">
-                  run the readiness skill
-                </Link>{" "}
-                in your editor.
-              </p>
+              <Link href="/dashboard" prefetch={false} className={button}>
+                Open dashboard →
+              </Link>
             </>
           ) : (
             <p>
@@ -148,7 +167,13 @@ async function Dashboard({ query }: { query: Query }) {
               className={field}
               name="repo"
               required
-              defaultValue={active ? active.installation + ":" + active.id : ""}
+              defaultValue={
+                active
+                  ? active.installation + ":" + active.id
+                  : repos.length === 1
+                    ? repos[0].installation + ":" + repos[0].id
+                    : ""
+              }
             >
               <option value="" disabled>
                 Choose a repository
@@ -170,7 +195,9 @@ async function Dashboard({ query }: { query: Query }) {
             />
           </label>
           <button className={button}>
-            {saved ? "Update project" : "Connect repository"}
+            {saved
+              ? "Save and return to dashboard →"
+              : "Finish setup and open dashboard →"}
           </button>
         </form>
       ) : (
@@ -213,7 +240,7 @@ async function Content({ query }: { query: Query }) {
           {messages[status]}
         </p>
       )}
-      <Dashboard query={query} />
+      <Connection query={query} />
     </>
   );
 }

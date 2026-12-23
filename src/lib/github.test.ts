@@ -12,7 +12,9 @@ test("GitHub connection is scoped to the live user, installation and repository"
     SUPABASE_URL: "https://db.example.org",
     SUPABASE_SECRET_KEY: "test",
   });
-  const gh = await import(new URL("./github.ts", import.meta.url).href) as typeof import("./github");
+  const gh = (await import(
+    new URL("./github.ts", import.meta.url).href
+  )) as typeof import("./github");
   let allowed = true,
     userId = 12;
   let session: Record<string, unknown> | undefined;
@@ -43,7 +45,10 @@ test("GitHub connection is scoped to the live user, installation and repository"
               : [],
           });
         case "/repos/owner/app/branches/main":
-          return Response.json({ name: "main" });
+          return Response.json({
+            name: "main",
+            commit: { sha: "a".repeat(40) },
+          });
         case "/rest/v1/lumo_projects":
           if (init.method === "POST") writes.push(body);
           else {
@@ -75,7 +80,13 @@ test("GitHub connection is scoped to the live user, installation and repository"
     gh.Unavailable,
   );
   await gh.connect(auth, selection);
+  assert.deepEqual(await gh.dashboardProject(auth), {
+    name: "owner/app",
+    branch: "main",
+    sha: "a".repeat(40),
+  });
   allowed = false;
+  await assert.rejects(gh.dashboardProject(auth), gh.Unavailable);
   await assert.rejects(gh.connect(auth, selection), gh.Unavailable);
   assert.deepEqual(writes, [
     { owner: 12, installation: 3, repository: 9, branch: "main" },

@@ -198,11 +198,21 @@ export function match(
 export async function checkBranch(token: string, repo: Repo, branch: string) {
   if (!branch || branch.length > 255 || branch === "." || branch === "..")
     throw new Unavailable();
-  const result = await github<{ name: string }>(
+  const result = await github<{ name: string; commit: { sha: string } }>(
     token,
     "/repos/" + repo.full_name + "/branches/" + encodeURIComponent(branch),
   );
   if (result.name !== branch) throw new Unavailable();
+  return result.commit.sha;
+}
+
+export async function dashboardProject(auth: { user: User; token: string }) {
+  const saved = await project(auth.user);
+  if (!saved) return null;
+  const repo = match(await repositories(auth.token), saved);
+  if (!repo) throw new Unavailable();
+  const sha = await checkBranch(auth.token, repo, saved.branch);
+  return { name: repo.full_name, branch: saved.branch, sha };
 }
 export async function connect(auth: { user: User; token: string }, p: Project) {
   const repo = match(await repositories(auth.token), p);
